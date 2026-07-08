@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>מרכז ההכשרות — בית הספר להדרכה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Firebase (compat SDK) — נטען מהאינטרנט. אם אין רשת, האפליקציה עוברת אוטומטית למצב מקומי -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+.conn-badge{position:fixed;bottom:14px;inset-inline-start:14px;z-index:60;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line,#e5e0d5);box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--muted,#7a7466);user-select:none;transition:.2s}
+.conn-badge .cd{font-size:9px;line-height:1}
+.conn-badge.cloud{color:#2f7d5b;border-color:rgba(47,125,91,.28)}
+.conn-badge.cloud .cd{color:#39a06e}
+.conn-badge.local .cd{color:var(--brass,#b8955a)}
+.conn-badge.connecting .cd{color:var(--st-soon,#c88a2e);animation:connpulse .9s ease-in-out infinite}
+@keyframes connpulse{0%,100%{opacity:1}50%{opacity:.25}}
+</style>
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --font: 'Heebo','Assistant','Segoe UI',Arial,sans-serif;
+
+  /* light — warm paper + military navy + pastel sage + brass */
+  --bg:#f1ede3;
+  --bg-2:#e9e3d4;
+  --surface:#ffffff;
+  --surface-2:#faf8f2;
+  --line:#e2dccc;
+  --line-2:#d5cdb8;
+
+  --ink:#182c46;      /* deep navy */
+  --ink-2:#3a4a62;
+  --muted:#7b8494;
+  --faint:#9aa2b0;
+
+  --navy:#1f3a5f;
+  --navy-soft:#e5ebf3;
+  --sage:#7d9977;
+  --sage-soft:#e6ede2;
+  --brass:#b8955a;
+  --brass-soft:#f2e9d6;
+
+  /* status */
+  --st-done:#6a9b74;   --st-done-bg:#e7f0e6;
+  --st-soon:#cf9a52;   --st-soon-bg:#f8ecd6;
+  --st-future:#5a7fb0; --st-future-bg:#e4ecf6;
+  --st-active:#c26565; --st-active-bg:#f7e3e3;
+  --st-cancel:#5b6472; --st-cancel-bg:#e7e8ec;
+
+  --shadow-sm:0 1px 2px rgba(24,44,70,.06),0 1px 3px rgba(24,44,70,.05);
+  --shadow:0 4px 14px rgba(24,44,70,.08),0 2px 6px rgba(24,44,70,.05);
+  --shadow-lg:0 18px 44px rgba(24,44,70,.16),0 6px 18px rgba(24,44,70,.08);
+  --radius:18px; --radius-sm:12px; --radius-lg:26px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+[data-theme="dark"]{
+  --bg:#0f151f;
+  --bg-2:#0b1017;
+  --surface:#18212f;
+  --surface-2:#141c28;
+  --line:#26313f;
+  --line-2:#303d4e;
+
+  --ink:#e9edf3;
+  --ink-2:#c2cad6;
+  --muted:#8b95a6;
+  --faint:#6b7484;
+
+  --navy:#6f9fd6;
+  --navy-soft:#1b2b40;
+  --sage:#9cbb95;
+  --sage-soft:#1e2a24;
+  --brass:#d0af74;
+  --brass-soft:#2a2417;
+
+  --st-done:#7fb389;   --st-done-bg:#182a20;
+  --st-soon:#dcae66;   --st-soon-bg:#2c2413;
+  --st-future:#7aa0d0; --st-future-bg:#152234;
+  --st-active:#d98080; --st-active-bg:#2e1c1c;
+  --st-cancel:#8a94a3; --st-cancel-bg:#1e242e;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 6px 18px rgba(0,0,0,.4);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  transition:background .4s var(--ease),color .3s var(--ease);
+  overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px}
+::selection{background:var(--brass);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:20px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+a{color:inherit}
+
+/* ============ LOGIN ============ */
+.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:32px 18px;
+  background:
+    radial-gradient(1100px 520px at 82% -8%,var(--navy-soft),transparent 60%),
+    radial-gradient(900px 480px at 8% 108%,var(--sage-soft),transparent 60%),
+    var(--bg);}
+.login-card{width:100%;max-width:940px;animation:rise .7s var(--ease) both}
+.login-head{text-align:center;margin-bottom:30px}
+.crest{width:66px;height:66px;margin:0 auto 16px;border-radius:50%;
+  background:linear-gradient(150deg,var(--navy),var(--ink));
+  display:grid;place-items:center;color:#fff;box-shadow:var(--shadow);
+  position:relative}
+.crest svg{width:34px;height:34px}
+.crest::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:1.5px solid var(--brass);opacity:.5}
+.login-head h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.5px}
+.login-head .sub{color:var(--muted);font-weight:500;margin-top:6px;font-size:15px}
+.login-head .yr{display:inline-block;margin-top:14px;font-size:12.5px;font-weight:700;
+  letter-spacing:2px;color:var(--brass);border:1px solid var(--brass);
+  padding:5px 16px;border-radius:30px}
+.pick-label{text-align:center;color:var(--muted);font-weight:600;margin:6px 0 20px;font-size:14px}
+.officer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.officer-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;text-align:right;box-shadow:var(--shadow-sm);
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s;
+  display:flex;align-items:center;gap:13px;position:relative;overflow:hidden}
+.officer-tile::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+  background:var(--cat-color,var(--navy));transform:scaleY(.35);transform-origin:center;
+  transition:transform .3s var(--ease)}
+.officer-tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--cat-color,var(--navy))}
+.officer-tile:hover::before{transform:scaleY(1)}
+.officer-tile:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.ot-avatar{width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+  font-weight:800;font-size:17px;color:#fff;background:var(--cat-color,var(--navy))}
+.ot-name{font-weight:700;font-size:16px}
+.ot-role{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+.ot-admin-badge{position:absolute;top:10px;inset-inline-end:12px;font-size:10px;font-weight:800;
+  color:var(--brass);letter-spacing:.5px}
+
+/* ============ APP SHELL ============ */
+.app{display:none;min-height:100dvh}
+.app.on{display:block}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 86%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;
+  padding:11px clamp(14px,3vw,26px)}
+.tb-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;white-space:nowrap}
+.tb-brand .mini-crest{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,var(--navy),var(--ink));
+  display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.tb-brand .mini-crest svg{width:19px;height:19px}
+.tb-brand small{display:block;font-size:10.5px;color:var(--brass);font-weight:700;letter-spacing:1.5px;margin-top:1px}
+.tb-spacer{flex:1}
+.tb-btn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);
+  border:1px solid transparent;transition:.2s;position:relative}
+.tb-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.tb-btn svg{width:21px;height:21px}
+.tb-user{display:flex;align-items:center;gap:9px;padding:5px 6px 5px 12px;border-radius:30px;
+  border:1px solid var(--line);background:var(--surface-2);transition:.2s}
+.tb-user:hover{border-color:var(--line-2)}
+.tb-user .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;
+  font-size:13px;color:#fff;background:var(--cat-color,var(--navy))}
+.tb-user .nm{font-weight:700;font-size:14px}
+.notif-dot{position:absolute;top:6px;inset-inline-end:6px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:20px;background:var(--st-active);color:#fff;font-size:10.5px;font-weight:800;
+  display:grid;place-items:center;border:2px solid var(--surface)}
+
+/* nav */
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:9px clamp(14px,3vw,26px);
+  border-bottom:1px solid var(--line);background:var(--surface);scrollbar-width:none;
+  position:sticky;top:63px;z-index:35}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:12px;
+  font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;transition:.22s var(--ease)}
+.tab svg{width:18px;height:18px}
+.tab:hover{color:var(--ink);background:var(--surface-2)}
+.tab.active{color:#fff;background:var(--navy)}
+[data-theme="dark"] .tab.active{color:var(--ink);background:var(--navy-soft)}
+.tab.admin-only{position:relative}
+.tab .tab-pill{font-size:10px;font-weight:800;background:var(--brass-soft);color:var(--brass);
+  padding:1px 6px;border-radius:20px}
+.tab.active .tab-pill{background:rgba(255,255,255,.22);color:#fff}
+
+/* ============ MAIN CONTENT ============ */
+.main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,30px) clamp(14px,3vw,26px) 90px}
+.view{animation:fade .45s var(--ease) both}
+.page-head{margin-bottom:22px}
+.page-head h2{font-size:clamp(21px,3.4vw,28px);font-weight:800;letter-spacing:-.4px}
+.page-head p{color:var(--muted);font-weight:500;margin-top:3px;font-size:14.5px}
+
+/* greeting */
+.hello{background:linear-gradient(135deg,var(--navy),var(--ink));color:#fff;border-radius:var(--radius-lg);
+  padding:clamp(20px,4vw,30px);position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:22px}
+.hello::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:220px;height:220px;
+  border-radius:50%;border:38px solid rgba(255,255,255,.05)}
+.hello::before{content:"";position:absolute;inset-inline-end:60px;bottom:-70px;width:150px;height:150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(184,149,90,.35),transparent 70%)}
+.hello h2{font-size:clamp(22px,4vw,30px);font-weight:800;position:relative}
+.hello .today{opacity:.85;font-weight:500;margin-top:4px;position:relative;font-size:14.5px}
+.hello .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative}
+.hello .fact{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);
+  border-radius:13px;padding:9px 15px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.hello .fact b{font-size:18px;font-weight:800}
+.hello .fact .fdot{width:9px;height:9px;border-radius:50%}
+
+/* stat cards row */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:17px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .3s var(--ease),box-shadow .3s}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px}
+.stat .ico svg{width:20px;height:20px}
+.stat .num{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+.stat .lbl{color:var(--muted);font-weight:600;font-size:13px;margin-top:5px}
+
+/* nav cards */
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px}
+.nav-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow-sm);text-align:right;
+  transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;position:relative;overflow:hidden}
+.nav-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.nav-card:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.nav-card .nc-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:16px;
+  transition:transform .35s var(--ease)}
+.nav-card:hover .nc-ico{transform:scale(1.08) rotate(-4deg)}
+.nav-card .nc-ico svg{width:27px;height:27px}
+.nav-card h3{font-size:17px;font-weight:700}
+.nav-card p{color:var(--muted);font-size:13px;margin-top:4px;font-weight:500}
+.nav-card .nc-arrow{position:absolute;bottom:20px;inset-inline-start:20px;color:var(--faint);
+  transition:transform .3s var(--ease)}
+.nav-card:hover .nc-arrow{transform:translateX(-5px);color:var(--brass)}
+[dir=rtl] .nav-card:hover .nc-arrow{transform:translateX(5px)}
+
+/* toolbar (search/filter) */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.search{flex:1;min-width:210px;display:flex;align-items:center;gap:9px;background:var(--surface);
+  border:1px solid var(--line);border-radius:13px;padding:0 14px;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-soft)}
+.search svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
+.search input{border:none;outline:none;background:none;padding:12px 0;flex:1;color:var(--ink)}
+.chip-row{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:11px;font-weight:600;font-size:13px;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line);transition:.2s;white-space:nowrap}
+.chip:hover{border-color:var(--line-2)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+[data-theme="dark"] .chip.on{background:var(--navy-soft);color:var(--ink)}
+.select{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 14px;
+  font-weight:600;color:var(--ink);box-shadow:var(--shadow-sm)}
+
+/* course cards */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow-sm);text-align:right;position:relative;overflow:hidden;
+  transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+.ccard::before{content:"";position:absolute;top:0;inset-inline-start:0;bottom:0;width:5px;background:var(--sc)}
+.ccard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.ccard:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.ccard .cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ccard h3{font-size:16.5px;font-weight:700;line-height:1.35;flex:1}
+.ccard .cat-tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;
+  background:var(--sage-soft);color:var(--sage)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  padding:5px 11px;border-radius:20px;background:var(--sc-bg);color:var(--sc)}
+.badge .bdot{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.cc-meta{display:flex;flex-direction:column;gap:8px;margin:13px 0;color:var(--ink-2);font-size:13.5px;font-weight:500}
+.cc-meta .row{display:flex;align-items:center;gap:9px}
+.cc-meta svg{width:16px;height:16px;color:var(--muted);flex:0 0 auto}
+.cc-foot{display:flex;justify-content:space-between;align-items:center;padding-top:13px;
+  border-top:1px solid var(--line);font-size:13px}
+.cc-owner{display:flex;align-items:center;gap:8px;font-weight:600}
+.cc-owner .av{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;
+  font-size:11px;color:#fff}
+.progress{height:7px;border-radius:20px;background:var(--line);overflow:hidden;margin-top:12px}
+.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--sage),var(--st-done));
+  transition:width .6s var(--ease)}
+.mini-count{font-weight:700;color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.ready-strip{background:var(--st-done-bg);color:var(--st-done);border:1px solid color-mix(in srgb,var(--st-done) 30%,transparent);
+  border-radius:12px;padding:11px 15px;font-weight:700;display:flex;align-items:center;gap:9px;margin-top:12px}
+.ready-strip svg{width:18px;height:18px}
+
+/* empty state */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty svg{width:52px;height:52px;opacity:.4;margin-bottom:14px}
+.empty h3{font-size:17px;color:var(--ink-2);font-weight:700}
+.empty p{font-size:14px;margin-top:5px}
+
+/* section title */
+.sec-title{font-weight:800;font-size:18px;margin:26px 0 14px;display:flex;align-items:center;gap:10px}
+.sec-title .st-line{flex:1;height:1px;background:var(--line)}
+.sec-title .st-badge{font-size:12px;font-weight:700;color:var(--muted);background:var(--surface-2);
+  border:1px solid var(--line);padding:2px 10px;border-radius:20px}
+
+/* ============ MODAL / DRAWER ============ */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(12,20,32,.5);backdrop-filter:blur(3px);
+  display:none;opacity:0;transition:opacity .3s}
+.overlay.on{display:block;opacity:1}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:90;width:min(560px,100%);
+  background:var(--surface);box-shadow:var(--shadow-lg);transform:translateX(-104%);
+  transition:transform .4s var(--ease);display:flex;flex-direction:column;overflow:hidden}
+[dir=rtl] .drawer{transform:translateX(104%)}
+.drawer.on{transform:translateX(0)!important}
+.dr-head{padding:20px 22px;border-bottom:1px solid var(--line);position:relative;flex:0 0 auto}
+.dr-head .close{position:absolute;top:16px;inset-inline-start:18px;width:36px;height:36px;border-radius:11px;
+  display:grid;place-items:center;color:var(--muted);transition:.2s}
+.dr-head .close:hover{background:var(--surface-2);color:var(--ink)}
+.dr-head h2{font-size:20px;font-weight:800;padding-inline-end:44px;line-height:1.3}
+.dr-head .sub{color:var(--muted);font-weight:500;margin-top:5px;font-size:14px}
+.dr-body{flex:1;overflow-y:auto;padding:22px}
+.dr-foot{flex:0 0 auto;padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;background:var(--surface-2)}
+
+/* center modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.modal-card{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  width:min(520px,100%);max-height:88dvh;overflow:hidden;display:flex;flex-direction:column;
+  animation:pop .35s var(--ease) both;border:1px solid var(--line)}
+.modal-card .mc-head{padding:20px 22px 0;position:relative}
+.modal-card .mc-head h3{font-size:19px;font-weight:800}
+.modal-card .mc-head .close{position:absolute;top:16px;inset-inline-start:18px;width:34px;height:34px;
+  border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.modal-card .mc-head .close:hover{background:var(--surface-2);color:var(--ink)}
+.modal-card .mc-body{padding:18px 22px;overflow-y:auto}
+.modal-card .mc-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-start}
+
+/* form */
+.field{margin-bottom:15px}
+.field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:7px;color:var(--ink-2)}
+.field input,.field textarea,.field select{width:100%;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:11px;padding:11px 13px;color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--navy);
+  box-shadow:0 0 0 3px var(--navy-soft);background:var(--surface)}
+.field textarea{resize:vertical;min-height:76px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;
+  font-weight:700;font-size:14.5px;transition:.2s var(--ease);white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{filter:brightness(1.08);box-shadow:0 6px 16px var(--navy-soft)}
+[data-theme="dark"] .btn-primary{background:var(--navy-soft);color:var(--ink)}
+.btn-ghost{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--bg-2)}
+.btn-danger{background:var(--st-active-bg);color:var(--st-active);border:1px solid color-mix(in srgb,var(--st-active) 25%,transparent)}
+.btn-danger:hover{background:var(--st-active);color:#fff}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn-block{width:100%}
+.btn-brass{background:var(--brass);color:#fff}
+.btn-brass:hover{filter:brightness(1.06)}
+
+/* checklist / tasks */
+.task-item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--line);
+  border-radius:13px;background:var(--surface);margin-bottom:9px;transition:.22s;position:relative}
+.task-item:hover{border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+.task-item.done{background:var(--surface-2)}
+.task-check{width:24px;height:24px;border-radius:8px;border:2px solid var(--line-2);flex:0 0 auto;
+  display:grid;place-items:center;transition:.2s;margin-top:1px}
+.task-check svg{width:15px;height:15px;color:#fff;opacity:0;transform:scale(.5);transition:.2s}
+.task-item.done .task-check{background:var(--st-done);border-color:var(--st-done)}
+.task-item.done .task-check svg{opacity:1;transform:scale(1)}
+.task-main{flex:1;min-width:0}
+.task-name{font-weight:600;font-size:14.5px}
+.task-item.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-desc{color:var(--muted);font-size:12.5px;margin-top:3px}
+.task-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.task-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--surface-2);
+  border:1px solid var(--line);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.task-tag svg{width:12px;height:12px}
+.task-tag.late{background:var(--st-active-bg);color:var(--st-active);border-color:transparent}
+.task-actions{display:flex;gap:4px;flex:0 0 auto}
+.task-actions button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:.2s}
+.task-actions button:hover{background:var(--surface-2);color:var(--ink)}
+.task-actions button svg{width:15px;height:15px}
+
+/* notes */
+.note-item{background:var(--brass-soft);border:1px solid color-mix(in srgb,var(--brass) 24%,transparent);
+  border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;gap:11px;align-items:flex-start}
+.note-item svg{width:17px;height:17px;color:var(--brass);flex:0 0 auto;margin-top:2px}
+.note-item .nt-txt{flex:1;font-size:14px;font-weight:500}
+.note-item .nt-date{font-size:11px;color:var(--muted);margin-top:3px}
+.note-item .nt-del{color:var(--muted);opacity:.6;width:26px;height:26px;border-radius:7px;display:grid;place-items:center}
+.note-item .nt-del:hover{opacity:1;background:rgba(0,0,0,.05)}
+
+/* documents */
+.doc-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
+  border-radius:13px;background:var(--surface);margin-bottom:9px;transition:.2s}
+.doc-item:hover{border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+.doc-ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;font-weight:800;font-size:12px;color:#fff}
+.doc-info{flex:1;min-width:0}
+.doc-info .dn{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-info .dm{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* ============ CALENDAR ============ */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.cal-nav{display:flex;align-items:center;gap:8px}
+.cal-nav button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink-2);transition:.2s}
+.cal-nav button:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cal-title{font-size:19px;font-weight:800;min-width:150px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-weight:700;font-size:12.5px;color:var(--muted);padding:8px 0}
+.cal-cell{min-height:92px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:7px;display:flex;flex-direction:column;gap:4px;transition:.2s;overflow:hidden}
+.cal-cell.pad{background:transparent;border:none}
+.cal-cell.today{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.cal-daynum{font-weight:700;font-size:13px;color:var(--ink-2);align-self:flex-end}
+.cal-cell.today .cal-daynum{background:var(--brass);color:#fff;width:24px;height:24px;border-radius:8px;
+  display:grid;place-items:center;font-size:12px}
+.cal-ev{font-size:10.5px;font-weight:600;padding:3px 6px;border-radius:6px;color:#fff;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
+.cal-ev:hover{filter:brightness(1.1);transform:translateX(-2px)}
+.cal-more{font-size:10px;color:var(--muted);font-weight:600;padding-inline-start:4px}
+
+/* ============ ANNUAL BOARD ============ */
+.board-scroll{overflow-x:auto;padding-bottom:14px;margin:0 -6px}
+.board{display:flex;gap:12px;min-width:min-content;padding:0 6px}
+.board-col{flex:0 0 240px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px;display:flex;flex-direction:column;gap:9px;min-height:120px}
+.board-col.now{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.board-col-head{font-weight:800;font-size:15px;text-align:center;padding:8px;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line);position:sticky;top:0}
+.board-col-head .bc-count{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.board-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  text-align:right;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);
+  transition:transform .2s var(--ease),box-shadow .2s;border-inline-start:4px solid var(--sc)}
+.board-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.board-card .bc-name{font-weight:700;font-size:13px;line-height:1.35}
+.board-card .bc-date{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:5px;display:flex;align-items:center;gap:5px}
+.board-card .bc-date svg{width:12px;height:12px}
+.board-card .bc-badge{position:absolute;top:8px;inset-inline-start:8px;width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.warn-flag{background:var(--st-soon-bg);color:var(--st-soon);border-radius:11px;padding:9px 13px;
+  font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:12px;
+  border:1px solid color-mix(in srgb,var(--st-soon) 28%,transparent)}
+.warn-flag.danger{background:var(--st-active-bg);color:var(--st-active);border-color:color-mix(in srgb,var(--st-active) 28%,transparent)}
+.warn-flag svg{width:17px;height:17px;flex:0 0 auto}
+
+/* ============ CHARTS ============ */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow-sm)}
+.chart-card h3{font-size:16px;font-weight:800;margin-bottom:4px}
+.chart-card .ch-sub{color:var(--muted);font-size:13px;margin-bottom:16px;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.legend .lg{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.legend .lg .sw{width:11px;height:11px;border-radius:4px}
+.load-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.load-row:last-child{border-bottom:none}
+.load-av{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}
+.load-info{flex:1;min-width:0}
+.load-name{font-weight:700;font-size:14px}
+.load-bar{height:9px;border-radius:20px;background:var(--line);margin-top:6px;overflow:hidden}
+.load-bar span{display:block;height:100%;border-radius:20px}
+.load-num{font-weight:800;font-size:15px;color:var(--ink);flex:0 0 auto}
+
+/* admin table */
+.admin-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.admin-tbl th{text-align:right;font-weight:700;color:var(--muted);font-size:12.5px;padding:10px 12px;
+  border-bottom:2px solid var(--line);white-space:nowrap}
+.admin-tbl td{padding:12px;border-bottom:1px solid var(--line)}
+.admin-tbl tr:hover td{background:var(--surface-2)}
+.admin-tbl .oname{display:flex;align-items:center;gap:9px;font-weight:700}
+.admin-tbl .oname .av{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff}
+.mini-prog{height:7px;border-radius:20px;background:var(--line);overflow:hidden;width:80px}
+.mini-prog span{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--st-done))}
+
+/* highlight cards for admin */
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;margin-bottom:22px}
+.hl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;
+  box-shadow:var(--shadow-sm);display:flex;gap:13px;align-items:center}
+.hl-card .hl-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
+.hl-card .hl-ico svg{width:22px;height:22px}
+.hl-card .hl-lbl{color:var(--muted);font-size:12.5px;font-weight:600}
+.hl-card .hl-val{font-weight:800;font-size:16px;margin-top:2px;line-height:1.25}
+
+/* notifications */
+.notif-panel{position:fixed;top:70px;inset-inline-start:clamp(14px,3vw,26px);z-index:70;width:min(400px,calc(100% - 28px));
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+  display:none;flex-direction:column;max-height:min(560px,80dvh);overflow:hidden;
+  animation:pop .3s var(--ease) both}
+.notif-panel.on{display:flex}
+.np-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.np-head h3{font-size:16px;font-weight:800}
+.np-head button{font-size:12.5px;font-weight:700;color:var(--navy)}
+[data-theme="dark"] .np-head button{color:var(--navy)}
+.np-list{overflow-y:auto;padding:8px}
+.np-item{display:flex;gap:11px;padding:12px;border-radius:12px;transition:.2s;position:relative;cursor:pointer}
+.np-item:hover{background:var(--surface-2)}
+.np-item.unread{background:var(--navy-soft)}
+.np-item.unread:hover{filter:brightness(.98)}
+.np-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:5px}
+.np-body{flex:1;min-width:0}
+.np-body .npt{font-weight:600;font-size:13.5px}
+.np-body .npm{color:var(--muted);font-size:12px;margin-top:2px}
+.np-body .npd{color:var(--faint);font-size:11px;margin-top:4px;font-weight:600}
+.np-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+
+/* toast */
+.toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%) translateY(120px);
+  background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:14px;font-weight:700;font-size:14px;
+  box-shadow:var(--shadow-lg);z-index:200;transition:transform .4s var(--ease);display:flex;align-items:center;gap:9px}
+[dir=rtl] .toast{transform:translateX(-50%) translateY(120px)}
+.toast.on{transform:translateX(50%) translateY(0)}
+[dir=rtl] .toast.on{transform:translateX(-50%) translateY(0)}
+.toast svg{width:18px;height:18px;color:var(--sage)}
+
+/* fab */
+.fab{position:fixed;bottom:22px;inset-inline-end:22px;z-index:50;width:56px;height:56px;border-radius:18px;
+  background:var(--navy);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-lg);
+  transition:transform .3s var(--ease)}
+.fab:hover{transform:scale(1.08) rotate(90deg)}
+.fab svg{width:26px;height:26px}
+[data-theme="dark"] .fab{background:var(--brass)}
+
+/* misc */
+.divider{height:1px;background:var(--line);margin:18px 0}
+.pill-stat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+  padding:5px 11px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{font-weight:700}
+
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* responsive */
+@media(max-width:640px){
+  .field-row{grid-template-columns:1fr}
+  .hello .facts{gap:8px}
+  .tb-user .nm{display:none}
+  .tb-brand small{display:none}
+  .cal-cell{min-height:66px}
+  .cal-ev{font-size:9px}
+  .main{padding-bottom:100px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <h1>מרכז ההכשרות</h1>
+      <div class="sub">בית הספר להדרכה · זרוע היבשה</div>
+      <div class="yr">מערכת ניהול שנתית · 2026</div>
+    </div>
+    <div class="pick-label">בחר/י את שמך כדי להיכנס לפרופיל האישי</div>
+    <div class="officer-grid" id="officerGrid"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="mini-crest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div>מרכז ההכשרות<small>בית הספר להדרכה</small></div>
+    </div>
+    <div class="tb-spacer"></div>
+    <button class="tb-btn" id="bellBtn" title="התראות" aria-label="התראות">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="notif-dot" id="notifDot" style="display:none">0</span>
+    </button>
+    <button class="tb-btn" id="themeBtn" title="מצב תצוגה" aria-label="החלפת מצב תצוגה">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8"/></svg>
+    </button>
+    <button class="tb-user" id="userBtn" title="החלף משתמש">
+      <span class="av" id="userAv"></span>
+      <span class="nm" id="userNm"></span>
+    </button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- notification panel -->
+<div class="notif-panel" id="notifPanel">
+  <div class="np-head">
+    <h3>מרכז התראות</h3>
+    <button id="markAllRead">סמן הכל כנקרא</button>
+  </div>
+  <div class="np-list" id="npList"></div>
+</div>
+
+<!-- overlay + drawer + modal -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer"></div>
+<div class="modal" id="modal"></div>
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
+<div class="conn-badge local" id="connBadge" style="display:none"><span class="cd">●</span><span class="ct">מצב מקומי</span></div>
+<button class="fab" id="fab" title="פעולה מהירה" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<script>
+/* =========================================================================
+   מרכז ההכשרות — בית הספר להדרכה
+   Single-file app · vanilla JS · Firebase Firestore (משותף) + localStorage (מקומי)
+   ========================================================================= */
+"use strict";
+const STORE_KEY = "bhd_training_center_v1";
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* =========================================================================
+   ⬇⬇⬇   הדבק כאן את ה-CONFIG מ-Firebase   ⬇⬇⬇
+   (ב-Firebase Console → Project settings ⚙ → "Your apps" → Web app → SDK setup → Config)
+
+   • כל עוד projectId ריק — האפליקציה עובדת מקומית (localStorage) בלבד, בדיוק כמו קודם.
+   • ברגע שממלאים את הפרטים — היא מתחברת לענן וכל הקצינים רואים את אותם הנתונים בזמן אמת.
+   • ה-apiKey כאן אינו סוד — הוא אמור להיות בקוד. האבטחה נעשית דרך Security Rules ב-Firestore.
+   ========================================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDGc2Nnf4C-P7FJ5utuexiGF-DqG53eH9Q",
+  authDomain: "management-f690d.firebaseapp.com",
+  projectId: "management-f690d",
+  storageBucket: "management-f690d.firebasestorage.app",
+  messagingSenderId: "728286093733",
+  appId: "1:728286093733:web:5372a56e33338ef572c84c",
+  measurementId: "G-FMRFSS8Y95"
+};
+
+/* ---------- Cloud / Local data layer ---------- */
+let USE_CLOUD = false, db = null, CLOUD_READY = false, lastType = 0;
+const deep = x => JSON.parse(JSON.stringify(x));
+document.addEventListener("input", ()=>{ lastType = Date.now(); }, true);
+
+function setConnBadge(state){
+  const b = $("#connBadge"); if(!b) return;
+  const map = { cloud:["מחובר לענן","cloud"], local:["מצב מקומי","local"], connecting:["מתחבר...","connecting"] };
+  const [txt,cls] = map[state] || map.local;
+  b.className = "conn-badge " + cls;
+  b.querySelector(".ct").textContent = txt;
+  b.style.display = "flex";
+}
+
+/* boot the data source, then call onReady() once data is available */
+function cloudBoot(onReady){
+  if(!FIREBASE_CONFIG.projectId || typeof firebase === "undefined"){
+    USE_CLOUD = false; load(); setConnBadge("local"); onReady(); return;
+  }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    USE_CLOUD = true; setConnBadge("connecting");
+    seedIfEmpty()
+      .then(()=> subscribeCloud(onReady))
+      .catch(err=>{ console.warn("Firebase seed/subscribe failed → local mode", err); fallbackLocal(onReady); });
+  }catch(err){ console.warn("Firebase init failed → local mode", err); fallbackLocal(onReady); }
+}
+function fallbackLocal(onReady){ USE_CLOUD = false; db = null; load(); setConnBadge("local"); onReady(); }
+
+/* write the default catalog on the very first run only */
+async function seedIfEmpty(){
+  const metaRef = db.collection("meta").doc("config");
+  const meta = await metaRef.get();
+  if(meta.exists) return;
+  const s = seed();
+  const batch = db.batch();
+  s.officers.forEach(o => batch.set(db.collection("officers").doc(o.id), deep(o)));
+  s.courses.forEach(c => batch.set(db.collection("courses").doc(c.id), deep(c)));
+  batch.set(metaRef, { seeded:true, ts:Date.now() });
+  await batch.commit();
+}
+
+/* live listeners — keep the in-memory DB mirrored to the cloud */
+function subscribeCloud(onReady){
+  DB = DB || { officers:[], courses:[], todos:{}, notifRead:{} };
+  let gotO=false, gotC=false, fired=false;
+  const maybeReady = ()=>{ if(gotO && gotC && !fired){ fired=true; CLOUD_READY=true; setConnBadge("cloud"); onReady(); } };
+  db.collection("officers").onSnapshot(sn=>{ DB.officers = sn.docs.map(d=>d.data()); gotO=true; afterCloudData(); maybeReady(); }, e=>console.warn("officers",e));
+  db.collection("courses").onSnapshot(sn=>{ DB.courses = sn.docs.map(d=>d.data()); gotC=true; afterCloudData(); maybeReady(); }, e=>console.warn("courses",e));
+  db.collection("todos").onSnapshot(sn=>{ const t={}; sn.docs.forEach(d=>t[d.id]=(d.data().items||[])); DB.todos=t; afterCloudData(); }, e=>{});
+  db.collection("notifRead").onSnapshot(sn=>{ const r={}; sn.docs.forEach(d=>r[d.id]=(d.data().ids||{})); DB.notifRead=r; afterCloudData(); }, e=>{});
+}
+/* re-render on remote changes (but don't yank the UI while the user is typing) */
+function afterCloudData(){
+  if(!CLOUD_READY || !ME) return;
+  const me2 = DB.officers.find(o=>o.id===ME.id); if(me2) ME=me2;
+  if(Date.now() - lastType < 4000) return;        // user mid-typing → skip this refresh
+  if($("#modal") && $("#modal").classList.contains("on")) { renderNotifPanel(); return; } // don't destroy an open form
+  buildTabs(); render();
+  if($("#drawer") && $("#drawer").classList.contains("on") && openCourseId) refreshCourseBody();
+  renderNotifPanel();
+}
+
+/* ---- persist helpers: cloud writes one entity; local writes the whole DB ---- */
+function saveCourse(cid){ const c=DB.courses.find(x=>x.id===cid); if(USE_CLOUD){ if(c) db.collection("courses").doc(cid).set(deep(c)); } else saveLocal(); }
+function removeCourse(id){ if(USE_CLOUD) db.collection("courses").doc(id).delete(); else saveLocal(); }
+function saveTodos(oid){ if(USE_CLOUD) db.collection("todos").doc(oid).set({ items: DB.todos[oid]||[] }); else saveLocal(); }
+function saveNotifRead(oid){ if(USE_CLOUD) db.collection("notifRead").doc(oid).set({ ids: DB.notifRead[oid]||{} }); else saveLocal(); }
+async function resetAll(){
+  if(USE_CLOUD){
+    const s = seed();
+    const cs = await db.collection("courses").get();
+    let b1=db.batch(); cs.docs.forEach(d=>b1.delete(d.ref)); await b1.commit();
+    const td = await db.collection("todos").get();
+    let b2=db.batch(); td.docs.forEach(d=>b2.delete(d.ref)); await b2.commit();
+    const nr = await db.collection("notifRead").get();
+    let b3=db.batch(); nr.docs.forEach(d=>b3.delete(d.ref)); await b3.commit();
+    let b=db.batch();
+    s.officers.forEach(o=>b.set(db.collection("officers").doc(o.id),deep(o)));
+    s.courses.forEach(c=>b.set(db.collection("courses").doc(c.id),deep(c)));
+    b.set(db.collection("meta").doc("config"),{seeded:true,ts:Date.now()});
+    await b.commit();
+  } else { DB=seed(); saveLocal(); buildTabs(); render(); }
+}
+
+/* ---------- categories ---------- */
+const CATS = {
+  commanders:    { name:"הכשרות מפקדים",       short:"מפקדים",       color:"#5a7fb0" },
+  instructors:   { name:"הכשרות מדריכים",       short:"מדריכים",      color:"#7d9977" },
+  instr_officers:{ name:"הכשרות קציני הדרכה",   short:"קציני הדרכה",  color:"#b8955a" },
+  rmd:           { name:"הכשרות רמ\"די הדרכה",   short:"רמ\"די הדרכה", color:"#9c6f8f" },
+};
+const catColor = c => (CATS[c]?CATS[c].color:"#1f3a5f");
+
+/* ---------- officers (roles read from contact chart; names editable) ---------- */
+const SEED_OFFICERS = [
+  { id:"uri",   name:"אורי פנקר",        rank:"סא\"ל", role:"מפקדת בית הספר",                     cat:null,           admin:true },
+  { id:"roni",  name:"רוני חלילוב טיסמן", rank:"רס\"ן", role:"מפקדת הכשרות מפקדים",                 cat:"commanders",   lead:true },
+  { id:"sara",  name:"יערה גוס",         rank:"סגן",   role:"קצינת הכשרות מפקדים",                 cat:"commanders" },
+  { id:"talia", name:"טליה אלבז",        rank:"סרן",   role:"מפקדת הכשרות מדריכים",                cat:"instructors",  lead:true },
+  { id:"sarak", name:"יערה כהן",         rank:"סגן",   role:"קצינת הכשרות מדריכים",                cat:"instructors" },
+  { id:"lihi",  name:"ליהי משעל",        rank:"סגן",   role:"קצינת הכשרות מדריכים",                cat:"instructors" },
+  { id:"shait", name:"עמית פת",          rank:"סרן",   role:"מפקדת הכשרות קציני הדרכה",            cat:"instr_officers", lead:true },
+  { id:"yuvalg",name:"יובל זנדני",       rank:"סגן",   role:"קצינת הכשרות קציני הדרכה",            cat:"instr_officers" },
+  { id:"yuval", name:"יובל אלמקייס",     rank:"רס\"ן", role:"מפקדת הכשרות רמ\"די הדרכה",           cat:"rmd",          lead:true },
+  { id:"ovia",  name:"אביב פרנס",        rank:"סגן",   role:"קצינת הכשרות רמ\"די הדרכה",           cat:"rmd" },
+];
+const leadOf = cat => SEED_OFFICERS.find(o=>o.cat===cat && o.lead);
+
+/* ---------- annual course catalog 2026 (extracted from the graph) ---------- */
+/* [name, category, start, end]  dates: "YYYY-MM-DD"; single-day => start==end */
+const RAW_COURSES = [
+  // ===== מדריכים =====
+  ["קורס משה\"דים","instructors","2026-03-01","2026-03-03"],
+  ["קורס משה\"דים הכשרות פיקוד","instructors","2026-03-08","2026-03-10"],
+  ["קורס משה\"דים בא\"חים בה\"די ז\"י","instructors","2026-03-15","2026-03-17"],
+  ["ש\"כ מד\"ביות","instructors","2026-03-29","2026-03-29"],
+  ["קורס מד\"ביות","instructors","2026-04-26","2026-04-30"],
+  ["קורס מדריכים מקצועיים","instructors","2026-05-17","2026-05-21"],
+  ["מד\"ט - מפקדות קמ\"ד","instructors","2026-05-24","2026-06-01"],
+  ["קורס מש\"קי צפ\"ה","instructors","2026-06-14","2026-06-25"],
+  ["קורס משה\"דים באחי החי\"ר ויחידות מיוחדות","instructors","2026-06-28","2026-06-30"],
+  ["קורס משה\"דים הכשרות פיקוד","instructors","2026-07-05","2026-07-07"],
+  ["קורס משה\"דים באחי החי\"ר ויחידות מיוחדות","instructors","2026-07-12","2026-07-14"],
+  ["ש\"כ מ\"פיות קמ\"ד","instructors","2026-07-23","2026-07-23"],
+  ["ש\"כ מדריכים מקצועיים","instructors","2026-08-09","2026-08-09"],
+  ["ש\"כ מד\"ביות + מש\"קי צפ\"ה","instructors","2026-08-13","2026-08-13"],
+  ["ש\"כ מ\"פיות קמ\"ד","instructors","2026-08-20","2026-08-20"],
+  ["קורס מד\"ביות","instructors","2026-09-06","2026-09-10"],
+  ["קורס מדריכים מקצועיים","instructors","2026-09-11","2026-09-15"],
+  ["ש\"כ מדריכים מקצועיים","instructors","2026-09-24","2026-09-24"],
+  ["ש\"כ מ\"פיות קמ\"ד","instructors","2026-10-11","2026-10-11"],
+  ["מד\"ט - מפקדות קמ\"ד","instructors","2026-10-25","2026-11-02"],
+  ["קורס משה\"דים באחי החי\"ר ויחידות מיוחדות","instructors","2026-11-08","2026-11-10"],
+  ["קורס משה\"דים הכשרות פיקוד","instructors","2026-11-15","2026-11-17"],
+  ["קורס משה\"דים בא\"חים בה\"די ז\"י","instructors","2026-11-22","2026-11-24"],
+  ["קורס מד\"ביות","instructors","2026-11-29","2026-12-03"],
+  ["קורס מש\"קי צפ\"ה","instructors","2026-12-13","2026-12-24"],
+  ["ש\"כ מש\"קי צפ\"ה + מד\"ביות","instructors","2026-12-31","2026-12-31"],
+  // ===== קציני הדרכה =====
+  ["קורס קציני צפ\"ה","instr_officers","2026-03-15","2026-03-31"],
+  ["קורס קציני מגמה לוחמים","instr_officers","2026-04-12","2026-04-16"],
+  ["ש\"כ קה\"דים","instr_officers","2026-04-26","2026-04-26"],
+  ["ש\"כ קציני צפ\"ה","instr_officers","2026-05-07","2026-05-07"],
+  ["קורס קציני מגמה יח\"ש","instr_officers","2026-05-24","2026-05-28"],
+  ["השתלמות קה\"דים","instr_officers","2026-06-07","2026-06-11"],
+  ["ש\"כ קציני צפ\"ה","instr_officers","2026-06-21","2026-06-21"],
+  ["ש\"כ קציני מגמה לוחמים + יח\"ש","instr_officers","2026-06-28","2026-06-28"],
+  ["ש\"כ קה\"דים","instr_officers","2026-07-05","2026-07-05"],
+  ["קורס רמ\"די פל\"א","instr_officers","2026-07-12","2026-07-16"],
+  ["קורס קציני צפ\"ה","instr_officers","2026-07-26","2026-08-13"],
+  ["קורס קציני מגמה יח\"ש","instr_officers","2026-08-30","2026-09-03"],
+  ["ש\"כ קציני לוחמים + יח\"ש","instr_officers","2026-10-04","2026-10-04"],
+  ["השתלמות קה\"דים","instr_officers","2026-10-18","2026-10-22"],
+  ["ש\"כ קציני צפ\"ה","instr_officers","2026-11-01","2026-11-01"],
+  ["קורס קציני מגמה לוחמים","instr_officers","2026-11-22","2026-11-26"],
+  ["ש\"כ קה\"דים","instr_officers","2026-12-06","2026-12-06"],
+  ["קורס קציני צפ\"ה","instr_officers","2026-12-13","2026-12-31"],
+  // ===== רמ"די הדרכה =====
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-03-26","2026-03-26"],
+  ["ש\"כ קה\"דים יחידות מבצעיות","rmd","2026-04-16","2026-04-16"],
+  ["ש\"כ מד\"רי בא\"ח","rmd","2026-04-26","2026-04-26"],
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-05-07","2026-05-07"],
+  ["קורס קה\"דים חטיבה ואוגדה","rmd","2026-05-10","2026-05-14"],
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-06-25","2026-06-25"],
+  ["ש\"כ מד\"רי בא\"ח","rmd","2026-07-19","2026-07-19"],
+  ["קורס רמ\"דים מקצועיים","rmd","2026-07-28","2026-07-30"],
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-08-09","2026-08-09"],
+  ["קורס מד\"רים / קציני אג\"ם","rmd","2026-08-16","2026-08-18"],
+  ["קורס מפקדות גפ\"ה","rmd","2026-08-30","2026-09-03"],
+  ["קורס מד\"רים בא\"ח","rmd","2026-10-11","2026-10-13"],
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-10-29","2026-10-29"],
+  ["קורס קה\"דים חטיבה ואוגדה","rmd","2026-11-01","2026-11-05"],
+  ["ש\"כ מד\"רי בא\"ח","rmd","2026-12-13","2026-12-13"],
+  ["ש\"כ רמ\"דים מקצועיים","rmd","2026-12-17","2026-12-17"],
+  ["ש\"כ מפקדות גפ\"ה","rmd","2026-12-27","2026-12-27"],
+  // ===== מפקדים =====
+  ["פורום מג\"די פיקוד","commanders","2026-03-01","2026-03-01"],
+  ["פורום מפקדי בה\"דים","commanders","2026-03-23","2026-03-23"],
+  ["פורום מג\"די בא\"ח","commanders","2026-04-30","2026-04-30"],
+  ["פורום מפקדי בה\"דים","commanders","2026-05-18","2026-05-18"],
+  ["השתלמות ממ\"חים / ממ\"גים חי\"ר","commanders","2026-05-24","2026-05-27"],
+  ["פורום מפקדי בה\"דים","commanders","2026-06-22","2026-06-22"],
+  ["פורום מג\"די פיקוד","commanders","2026-07-02","2026-07-02"],
+  ["השתלמות מג\"די פיקוד","commanders","2026-07-12","2026-07-16"],
+  ["פורום מפקדי בה\"דים","commanders","2026-07-23","2026-07-23"],
+  ["השתלמות רע\"נים","commanders","2026-07-26","2026-07-28"],
+  ["יום אוריינטציה מפקדי בה\"דים","commanders","2026-08-06","2026-08-06"],
+  ["השתלמות מג\"די פיקוד","commanders","2026-08-09","2026-08-11"],
+  ["השתלמות מפקדי בה\"דים","commanders","2026-08-16","2026-08-18"],
+  ["פורום מג\"די בא\"ח","commanders","2026-09-05","2026-09-05"],
+  ["פורום מג\"די פיקוד","commanders","2026-09-15","2026-09-15"],
+  ["פורום מפקדי בה\"דים","commanders","2026-09-17","2026-09-17"],
+  ["פורום רע\"נים","commanders","2026-09-24","2026-09-24"],
+  ["השתלמות ממ\"חים / ממ\"גים ז\"י","commanders","2026-10-11","2026-10-15"],
+  ["פורום מפקדי בה\"דים","commanders","2026-10-18","2026-10-18"],
+  ["פורום מג\"די פיקוד","commanders","2026-11-22","2026-11-22"],
+  ["פורום רע\"נים","commanders","2026-12-10","2026-12-10"],
+  ["פורום מג\"די בא\"ח","commanders","2026-12-17","2026-12-17"],
+  ["פורום מפקדי בה\"דים","commanders","2026-12-20","2026-12-20"],
+];
+
+const DEFAULT_TASKS = [
+  "לשלוח זימונים","לעדכן מערכת","להזמין כיתה","להכין ציוד",
+  "לתאם מרצים","להכין מצגות","לשלוח משוב","לסגור קורס"
+];
+
+/* ===================== STATE ===================== */
+let DB = null;         // {officers, courses, todos, notifRead}
+let ME = null;         // current officer object
+let VIEW = "dash";     // active tab
+let calMonth = null;   // Date for calendar
+
+function seed(){
+  const courses = RAW_COURSES.map(([name,cat,start,end])=>{
+    const owner = leadOf(cat)?.id || null;
+    // default checklist, due dates staggered before start
+    const s = new Date(start);
+    const tasks = DEFAULT_TASKS.map((t,i)=>{
+      const due = new Date(s); due.setDate(due.getDate() - (DEFAULT_TASKS.length-i)*2);
+      return { id:uid(), name:t, desc:"", due: fmtISO(due), assignee:owner, done:false, doneDate:null, notes:"" };
+    });
+    return { id:uid(), name, cat, start, end, status:"auto", owner, tasks, notes:[], files:[] };
+  });
+  return { officers: JSON.parse(JSON.stringify(SEED_OFFICERS)), courses, todos:{}, notifRead:{} };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ DB = JSON.parse(raw); if(!DB.officers||!DB.courses) DB=seed(); }
+    else DB = seed();
+  }catch(e){ DB = seed(); }
+}
+function saveLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){} }
+
+/* ===================== DATES / STATUS ===================== */
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const DOW = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+function fmtISO(d){ return d.toISOString().slice(0,10); }
+function today(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function parse(iso){ const d=new Date(iso+"T00:00:00"); return d; }
+function fmtDate(iso){ const d=parse(iso); return `${d.getDate()}.${d.getMonth()+1}.${String(d.getFullYear()).slice(2)}`; }
+function fmtRange(a,b){ return a===b ? fmtDate(a) : `${fmtDate(a)} – ${fmtDate(b)}`; }
+function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000)+1; }
+function daysFromToday(iso){ return Math.round((parse(iso)-today())/86400000); }
+
+function statusOf(c){
+  if(c.status==="cancelled") return "cancelled";
+  const t=today(), s=parse(c.start), e=parse(c.end);
+  if(e < t) return "done";
+  if(s <= t && t <= e) return "active";
+  const diff = Math.round((s-t)/86400000);
+  if(diff<=7) return "soon";
+  return "future";
+}
+const ST_META = {
+  done:    {label:"הסתיים",       color:"var(--st-done)",  bg:"var(--st-done-bg)",  hex:"#6a9b74"},
+  active:  {label:"מתנהל כעת",     color:"var(--st-active)",bg:"var(--st-active-bg)",hex:"#c26565"},
+  soon:    {label:"מתחיל בקרוב",   color:"var(--st-soon)",  bg:"var(--st-soon-bg)",  hex:"#cf9a52"},
+  future:  {label:"עתידי",         color:"var(--st-future)",bg:"var(--st-future-bg)",hex:"#5a7fb0"},
+  cancelled:{label:"בוטל",         color:"var(--st-cancel)",bg:"var(--st-cancel-bg)",hex:"#5b6472"},
+};
+
+/* course helpers */
+function courseProgress(c){
+  if(!c.tasks.length) return 0;
+  return Math.round(c.tasks.filter(t=>t.done).length / c.tasks.length * 100);
+}
+function coursesForMe(){
+  if(ME.admin) return DB.courses;
+  return DB.courses.filter(c=> c.cat===ME.cat || c.owner===ME.id);
+}
+function initials(name){ const p=String(name).trim().split(/\s+/); return (p[0][0]||"")+(p[1]?p[1][0]:""); }
+function officerById(id){ return DB.officers.find(o=>o.id===id); }
+
+/* ===================== ICONS ===================== */
+const IC = {
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+  chart:'<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  shield:'<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+  note:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  hourglass:'<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M17 2v4.17a2 2 0 0 1-.59 1.42L12 12 7.59 7.59A2 2 0 0 1 7 6.17V2"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  layers:'<path d="m12 2 10 6-10 6L2 8z"/><path d="m2 14 10 6 10-6"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  fire:'<path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 .5-2S6 10 6 13a6 6 0 0 0 12 0c0-5-6-11-6-11z"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+};
+const icon = (n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||""}</svg>`;
+
+/* ===================== NOTIFICATIONS ===================== */
+function buildNotifications(){
+  const out=[];
+  const scope = coursesForMe();
+  scope.forEach(c=>{
+    const st = statusOf(c);
+    const d = daysFromToday(c.start);
+    if(st==="soon" && d===1) out.push({id:"start1_"+c.id, type:"danger", title:"קורס מתחיל מחר", msg:c.name, date:c.start, courseId:c.id});
+    else if(st==="soon" && d>1) out.push({id:"start7_"+c.id, type:"soon", title:`קורס בעוד ${d} ימים`, msg:c.name, date:c.start, courseId:c.id});
+    else if(st==="active") out.push({id:"active_"+c.id, type:"info", title:"קורס מתנהל כעת", msg:c.name, date:c.start, courseId:c.id});
+    // overdue tasks — only for courses that haven't ended
+    if(st!=="done" && st!=="cancelled"){
+      c.tasks.forEach(t=>{
+        if(!t.done && t.due && daysFromToday(t.due)<0)
+          out.push({id:"late_"+t.id, type:"danger", title:"משימה באיחור", msg:`${t.name} · ${c.name}`, date:t.due, courseId:c.id});
+      });
+    }
+    // all tasks complete
+    if(c.tasks.length && c.tasks.every(t=>t.done) && st!=="done")
+      out.push({id:"ready_"+c.id, type:"done", title:"כל המשימות הושלמו", msg:c.name, date:c.end, courseId:c.id});
+  });
+  out.sort((a,b)=> (a.type==="danger"?-1:1) - (b.type==="danger"?-1:1) || parse(a.date)-parse(b.date));
+  return out;
+}
+const NOTIF_COLOR = {info:"var(--st-future)", done:"var(--st-done)", soon:"var(--st-soon)", danger:"var(--st-active)"};
+
+function renderNotifPanel(){
+  const list = buildNotifications();
+  const rd = (ME && DB.notifRead[ME.id]) || {};
+  const unread = list.filter(n=>!rd[n.id]);
+  const dot = $("#notifDot");
+  if(unread.length){ dot.style.display="grid"; dot.textContent = unread.length>9?"9+":unread.length; }
+  else dot.style.display="none";
+  const el = $("#npList");
+  if(!list.length){ el.innerHTML = `<div class="np-empty">אין התראות פעילות 🎉</div>`; return; }
+  el.innerHTML = list.map(n=>`
+    <div class="np-item ${rd[n.id]?"":"unread"}" data-nid="${n.id}" data-course="${n.courseId||""}">
+      <span class="np-dot" style="background:${NOTIF_COLOR[n.type]}"></span>
+      <div class="np-body">
+        <div class="npt">${esc(n.title)}</div>
+        <div class="npm">${esc(n.msg)}</div>
+        <div class="npd">${fmtDate(n.date)}</div>
+      </div>
+    </div>`).join("");
+  $$(".np-item",el).forEach(it=>it.onclick=()=>{
+    (DB.notifRead[ME.id]=DB.notifRead[ME.id]||{})[it.dataset.nid]=true; saveNotifRead(ME.id);
+    const cid=it.dataset.course;
+    $("#notifPanel").classList.remove("on");
+    if(cid) openCourse(cid);
+    renderNotifPanel();
+  });
+}
+
+/* ===================== TOAST / OVERLAY / DRAWER / MODAL ===================== */
+let toastT;
+function toast(msg){
+  const t=$("#toast"); $("#toastMsg").textContent=msg; t.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2200);
+}
+function openDrawer(html){
+  $("#drawer").innerHTML=html;
+  $("#overlay").classList.add("on"); $("#drawer").classList.add("on");
+  document.body.style.overflow="hidden";
+}
+function closeDrawer(){
+  $("#drawer").classList.remove("on"); $("#overlay").classList.remove("on");
+  document.body.style.overflow="";
+}
+function openModal(html){
+  $("#modal").innerHTML=`<div class="modal-card">${html}</div>`;
+  $("#modal").classList.add("on"); document.body.style.overflow="hidden";
+}
+function closeModal(){ $("#modal").classList.remove("on"); document.body.style.overflow=""; if(!$("#drawer").classList.contains("on")) $("#overlay").classList.remove("on"); }
+$("#overlay").onclick=()=>{ closeDrawer(); closeModal(); };
+
+/* ===================== THEME ===================== */
+function initTheme(){
+  const saved = localStorage.getItem("bhd_theme") || "light";
+  document.documentElement.setAttribute("data-theme",saved);
+  updThemeIcon(saved);
+}
+function updThemeIcon(t){
+  $("#themeIcon").innerHTML = t==="dark"
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+    : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8"/>';
+}
+$("#themeBtn").onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const nxt=cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",nxt);
+  localStorage.setItem("bhd_theme",nxt); updThemeIcon(nxt);
+  if(VIEW==="stats"||VIEW==="loads"||VIEW==="admin") render();
+};
+
+/* ===================== LOGIN ===================== */
+function renderLogin(){
+  const g=$("#officerGrid");
+  g.innerHTML = DB.officers.map(o=>{
+    const col = o.admin ? "var(--brass)" : catColor(o.cat);
+    return `<button class="officer-tile" data-id="${o.id}" style="--cat-color:${col}">
+      ${o.admin?`<span class="ot-admin-badge">מנהלת</span>`:""}
+      <span class="ot-avatar" style="background:${col}">${esc(initials(o.name))}</span>
+      <span><span class="ot-name">${esc(o.name)}</span><span class="ot-role">${esc(o.rank)} · ${esc(o.role)}</span></span>
+    </button>`;
+  }).join("");
+  $$(".officer-tile",g).forEach(t=>t.onclick=()=>login(t.dataset.id));
+}
+function login(id){
+  ME = officerById(id);
+  localStorage.setItem("bhd_current", id);
+  $("#login").style.display="none";
+  $("#app").classList.add("on");
+  buildTabs(); mountTopbar(); VIEW="dash"; render(); renderNotifPanel();
+  window.scrollTo(0,0);
+}
+function logout(){
+  localStorage.removeItem("bhd_current"); ME=null;
+  $("#app").classList.remove("on"); $("#login").style.display="grid";
+  renderLogin();
+}
+
+/* ===================== TOPBAR + TABS ===================== */
+function mountTopbar(){
+  const col = ME.admin?"var(--brass)":catColor(ME.cat);
+  $("#userAv").textContent=initials(ME.name); $("#userAv").style.setProperty("--cat-color",col);
+  $("#userAv").style.background=col;
+  $("#userNm").textContent=ME.name;
+}
+$("#userBtn").onclick=()=>{
+  openModal(`<div class="mc-head"><h3>החלפת משתמש</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body"><p style="color:var(--muted);margin-bottom:14px;font-weight:500">בחר/י פרופיל אחר להתחברות:</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${
+      DB.officers.map(o=>`<button class="btn btn-ghost" style="justify-content:flex-start;gap:11px" onclick="closeModal();login('${o.id}')">
+        <span class="cc-owner"><span class="av" style="background:${o.admin?'var(--brass)':catColor(o.cat)}">${esc(initials(o.name))}</span></span>
+        <span style="text-align:right"><b>${esc(o.name)}</b><br><small style="color:var(--muted);font-weight:500">${esc(o.role)}</small></span>
+      </button>`).join("")
+    }</div></div>`);
+};
+$("#bellBtn").onclick=(e)=>{ e.stopPropagation(); $("#notifPanel").classList.toggle("on"); renderNotifPanel(); };
+$("#markAllRead").onclick=()=>{ const r=(DB.notifRead[ME.id]=DB.notifRead[ME.id]||{}); buildNotifications().forEach(n=>r[n.id]=true); saveNotifRead(ME.id); renderNotifPanel(); };
+document.addEventListener("click",e=>{ if(!$("#notifPanel").contains(e.target) && e.target!==$("#bellBtn") && !$("#bellBtn").contains(e.target)) $("#notifPanel").classList.remove("on"); });
+
+const TABS = [
+  {id:"dash",  name:"בית",          ic:"grid"},
+  {id:"courses",name:"ההכשרות שלי",  ic:"book"},
+  {id:"tasks", name:"המשימות שלי",   ic:"check"},
+  {id:"cal",   name:"לוח שנה",       ic:"cal"},
+  {id:"board", name:"לוח שנתי",      ic:"layers"},
+  {id:"docs",  name:"מסמכים",        ic:"doc"},
+  {id:"stats", name:"סטטיסטיקה",     ic:"chart"},
+  {id:"loads", name:"עומסים",        ic:"flag"},
+  {id:"admin", name:"ניהול ביה\"ס",  ic:"shield", admin:true},
+];
+function buildTabs(){
+  const t=$("#tabs");
+  t.innerHTML = TABS.filter(x=>!x.admin||ME.admin).map(x=>{
+    const pill = x.id==="courses" ? `<span class="tab-pill" data-pill="courses"></span>` : "";
+    return `<button class="tab ${x.id===VIEW?"active":""}" data-tab="${x.id}">${icon(x.ic)}${x.name}${pill}</button>`;
+  }).join("");
+  $$(".tab",t).forEach(b=>b.onclick=()=>{ VIEW=b.dataset.tab; render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  const pill=$('[data-pill="courses"]'); if(pill) pill.textContent = coursesForMe().length;
+}
+function setActiveTab(){ $$(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===VIEW)); }
+
+/* ===================== ROUTER ===================== */
+function render(){
+  setActiveTab();
+  const m=$("#main");
+  const map={ dash:viewDash, courses:viewCourses, tasks:viewTasks, cal:viewCal,
+              board:viewBoard, docs:viewDocs, stats:viewStats, loads:viewLoads, admin:viewAdmin };
+  m.innerHTML = (map[VIEW]||viewDash)();
+  wireView();
+  renderNotifPanel();
+  $("#fab").style.display = (VIEW==="tasks") ? "grid" : "none";
+}
+$("#fab").onclick=()=>{ if(VIEW==="tasks") addPersonalTodo(); };
+
+/* ===================== SHARED: COURSE CARD ===================== */
+function courseCard(c){
+  const st=statusOf(c), m=ST_META[st], cat=CATS[c.cat];
+  const prog=courseProgress(c), owner=officerById(c.owner);
+  const dur=daysBetween(c.start,c.end);
+  const dleft = st==="future"||st==="soon" ? `בעוד ${daysFromToday(c.start)} ימים` :
+                st==="active" ? `${daysFromToday(c.end)} ימים לסיום` :
+                st==="done" ? "הסתיים" : "בוטל";
+  const allDone = c.tasks.length && c.tasks.every(t=>t.done);
+  return `<button class="ccard" data-course="${c.id}" style="--sc:${m.color};--sc-bg:${m.bg}">
+    <div class="cc-top">
+      <h3>${esc(c.name)}</h3>
+      <span class="cat-tag" style="background:${cat.color}22;color:${cat.color}">${esc(cat.short)}</span>
+    </div>
+    <span class="badge"><span class="bdot"></span>${m.label}</span>
+    <div class="cc-meta">
+      <div class="row">${icon("cal")}<span>${fmtRange(c.start,c.end)}</span></div>
+      <div class="row">${icon("hourglass")}<span>משך: ${dur} ${dur===1?"יום":"ימים"} · ${dleft}</span></div>
+    </div>
+    <div class="progress"><span style="width:${prog}%"></span></div>
+    <div class="mini-count">${c.tasks.filter(t=>t.done).length}/${c.tasks.length} משימות · ${prog}%</div>
+    ${allDone?`<div class="ready-strip">${icon("check")} הקורס מוכן</div>`:""}
+    <div class="cc-foot">
+      <span class="cc-owner">${owner?`<span class="av" style="background:${catColor(owner.cat)}">${esc(initials(owner.name))}</span>${esc(owner.name)}`:"—"}</span>
+      <span style="color:var(--muted);font-weight:600">${icon("arrow","")}</span>
+    </div>
+  </button>`;
+}
+
+/* ===================== DASHBOARD ===================== */
+function viewDash(){
+  const my=coursesForMe();
+  const active=my.filter(c=>statusOf(c)==="active");
+  const soon=my.filter(c=>statusOf(c)==="soon");
+  const openTasks = my.reduce((n,c)=>n+c.tasks.filter(t=>!t.done).length,0)
+                    + (DB.todos[ME.id]||[]).filter(t=>!t.done).length;
+  const done=my.filter(c=>statusOf(c)==="done").length;
+  const future=my.filter(c=>statusOf(c)==="future").length;
+
+  const cards=[
+    {id:"courses",ic:"book",  c:catColor("instructors"),  t:"ההכשרות שלי",p:`${my.length} הכשרות סה"כ`},
+    {id:"tasks",  ic:"check", c:catColor("commanders"),   t:"המשימות שלי",p:`${openTasks} משימות פתוחות`},
+    {id:"cal",    ic:"cal",   c:catColor("instr_officers"),t:"לוח שנה",   p:"תצוגה חודשית"},
+    {id:"board",  ic:"layers",c:catColor("rmd"),          t:"לוח שנתי",  p:"כל השנה במבט אחד"},
+    {id:"docs",   ic:"doc",   c:"#5f8a9c",                t:"מסמכים",    p:"קבצים לכל קורס"},
+    {id:"stats",  ic:"chart", c:"#8a6f9c",                t:"סטטיסטיקה", p:"דוחות וגרפים"},
+  ];
+  const now=new Date();
+  const greetTime = now.getHours()<12?"בוקר טוב":now.getHours()<18?"צהריים טובים":"ערב טוב";
+
+  return `<div class="view">
+    <div class="hello">
+      <h2>שלום ${esc(ME.name)} 👋</h2>
+      <div class="today">${greetTime} · ${DOW[now.getDay()]}׳, ${now.getDate()} ב${MONTHS[now.getMonth()]} ${now.getFullYear()}</div>
+      <div class="facts">
+        <div class="fact"><span class="fdot" style="background:var(--st-active)"></span><b>${active.length}</b> קורסים פעילים</div>
+        <div class="fact"><span class="fdot" style="background:var(--st-soon)"></span><b>${soon.length}</b> מתחילים השבוע</div>
+        <div class="fact"><span class="fdot" style="background:var(--brass)"></span><b>${openTasks}</b> משימות פתוחות</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="ico" style="background:var(--st-active-bg);color:var(--st-active)">${icon("fire")}</div><div class="num">${active.length}</div><div class="lbl">מתנהלים כעת</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-soon-bg);color:var(--st-soon)">${icon("clock")}</div><div class="num">${soon.length}</div><div class="lbl">מתחילים בקרוב</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-future-bg);color:var(--st-future)">${icon("cal")}</div><div class="num">${future}</div><div class="lbl">עתידיים</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-done-bg);color:var(--st-done)">${icon("check")}</div><div class="num">${done}</div><div class="lbl">הסתיימו</div></div>
+    </div>
+    ${(active.length||soon.length)?`
+      <div class="sec-title">דורש תשומת לב <span class="st-line"></span><span class="st-badge">${active.length+soon.length}</span></div>
+      <div class="course-grid">${[...active,...soon].slice(0,3).map(courseCard).join("")}</div>`:""}
+    <div class="sec-title">ניווט מהיר <span class="st-line"></span></div>
+    <div class="nav-cards">${cards.map(c=>`
+      <button class="nav-card" data-tab="${c.id}">
+        <div class="nc-ico" style="background:${c.c}1e;color:${c.c}">${icon(c.ic)}</div>
+        <h3>${c.t}</h3><p>${c.p}</p>
+        <span class="nc-arrow">${icon("arrow")}</span>
+      </button>`).join("")}
+    </div>
+  </div>`;
+}
+
+/* ===================== COURSES LIST ===================== */
+let courseFilter={q:"",status:"all",cat:"all",month:"all"};
+function viewCourses(){
+  const catChips = ME.admin ? Object.entries(CATS).map(([k,v])=>`<button class="chip ${courseFilter.cat===k?"on":""}" data-cat="${k}">${v.short}</button>`).join("") : "";
+  return `<div class="view">
+    <div class="page-head"><h2>ההכשרות שלי</h2><p>${ME.admin?"כל ההכשרות בבית הספר":"ההכשרות שבאחריותך לפי תחום "+esc(CATS[ME.cat]?.name||"")}</p></div>
+    <div class="toolbar">
+      <div class="search">${icon("search")}<input id="courseSearch" placeholder="חיפוש לפי שם קורס..." value="${esc(courseFilter.q)}"></div>
+      <select class="select" id="courseMonth">
+        <option value="all">כל החודשים</option>
+        ${MONTHS.map((m,i)=>`<option value="${i}" ${courseFilter.month==i?"selected":""}>${m}</option>`).join("")}
+      </select>
+    </div>
+    <div class="chip-row" style="margin-bottom:16px">
+      <button class="chip ${courseFilter.status==='all'?'on':''}" data-st="all">הכל</button>
+      <button class="chip ${courseFilter.status==='active'?'on':''}" data-st="active">מתנהל</button>
+      <button class="chip ${courseFilter.status==='soon'?'on':''}" data-st="soon">מתחיל בקרוב</button>
+      <button class="chip ${courseFilter.status==='future'?'on':''}" data-st="future">עתידי</button>
+      <button class="chip ${courseFilter.status==='done'?'on':''}" data-st="done">הסתיים</button>
+      ${catChips}
+      ${ME.admin?`<button class="chip" style="background:var(--brass-soft);color:var(--brass);border-color:transparent;margin-inline-start:auto" id="addCourseBtn">${icon("plus")} הוסף קורס</button>`:""}
+    </div>
+    <div id="courseList"></div>
+  </div>`;
+}
+function filteredCourses(){
+  let list=coursesForMe();
+  const f=courseFilter;
+  if(f.q){ const q=f.q.trim(); list=list.filter(c=>c.name.includes(q)||(officerById(c.owner)?.name||"").includes(q)); }
+  if(f.status!=="all") list=list.filter(c=>statusOf(c)===f.status);
+  if(f.cat!=="all") list=list.filter(c=>c.cat===f.cat);
+  if(f.month!=="all") list=list.filter(c=> parse(c.start).getMonth()==f.month || parse(c.end).getMonth()==f.month);
+  list.sort((a,b)=>parse(a.start)-parse(b.start));
+  return list;
+}
+function paintCourseList(){
+  const list=filteredCourses(), el=$("#courseList"); if(!el)return;
+  el.innerHTML = list.length
+    ? `<div class="course-grid">${list.map(courseCard).join("")}</div>`
+    : `<div class="empty">${icon("book")}<h3>לא נמצאו הכשרות</h3><p>נסה/י לשנות את הסינון או החיפוש</p></div>`;
+  $$(".ccard",el).forEach(c=>c.onclick=()=>openCourse(c.dataset.course));
+}
+
+/* ===================== COURSE DETAIL DRAWER ===================== */
+let openCourseId=null;
+function openCourse(id){
+  openCourseId=id;
+  const c=DB.courses.find(x=>x.id===id); if(!c)return;
+  const st=statusOf(c), m=ST_META[st], cat=CATS[c.cat], owner=officerById(c.owner);
+  const dur=daysBetween(c.start,c.end), prog=courseProgress(c);
+  const dStart=daysFromToday(c.start), dEnd=daysFromToday(c.end);
+  const canEdit = ME.admin || c.cat===ME.cat;
+  const allDone = c.tasks.length && c.tasks.every(t=>t.done);
+
+  openDrawer(`
+    <div class="dr-head" style="border-inline-start:5px solid ${m.color}">
+      <button class="close" onclick="closeDrawer()">${icon("x")}</button>
+      <h2>${esc(c.name)}</h2>
+      <div class="sub">${esc(cat.name)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <span class="badge" style="--sc:${m.color};--sc-bg:${m.bg}"><span class="bdot"></span>${m.label}</span>
+        <span class="pill-stat">${icon("cal")} ${fmtRange(c.start,c.end)}</span>
+        <span class="pill-stat">${icon("hourglass")} ${dur} ${dur===1?"יום":"ימים"}</span>
+      </div>
+    </div>
+    <div class="dr-body" id="drBody">${courseBody(c,{st,m,owner,dur,prog,dStart,dEnd,canEdit,allDone})}</div>
+    ${canEdit?`<div class="dr-foot">
+      <button class="btn btn-ghost btn-sm" onclick="editCourse('${c.id}')">${icon("edit")} ערוך קורס</button>
+      ${ME.admin?`<button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.id}')">${icon("trash")} מחק</button>`:""}
+      <button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="closeDrawer()">סגור</button>
+    </div>`:`<div class="dr-foot"><button class="btn btn-primary btn-block" onclick="closeDrawer()">סגור</button></div>`}
+  `);
+}
+function courseBody(c,x){
+  const {owner,prog,dStart,dEnd,st,canEdit,allDone}=x;
+  const countdown = st==="future"||st==="soon"
+      ? `<dt>ימים לפתיחה</dt><dd style="color:var(--st-future)">${dStart} ימים</dd>`
+      : st==="active" ? `<dt>ימים לסיום</dt><dd style="color:var(--st-active)">${dEnd} ימים</dd>`
+      : `<dt>סטטוס</dt><dd>${ST_META[st].label}</dd>`;
+  return `
+    ${allDone?`<div class="ready-strip" style="margin-bottom:16px">${icon("check")} הקורס מוכן — כל המשימות בוצעו</div>`:""}
+    <dl class="kv" style="margin-bottom:6px">
+      <dt>אחראי/ת</dt><dd>${owner?esc(owner.rank+" "+owner.name):"—"}</dd>
+      ${countdown}
+    </dl>
+    <div style="margin:16px 0 6px"><div class="progress" style="height:9px"><span style="width:${prog}%"></span></div>
+    <div class="mini-count">${c.tasks.filter(t=>t.done).length}/${c.tasks.length} משימות הושלמו · ${prog}%</div></div>
+
+    <div class="sec-title" style="margin:22px 0 12px;font-size:16px">רשימת משימות
+      <span class="st-line"></span>
+      ${canEdit?`<button class="btn btn-ghost btn-sm" onclick="addCourseTask('${c.id}')">${icon("plus")} משימה</button>`:""}</div>
+    <div id="taskWrap">${c.tasks.map(t=>taskItem(c.id,t,canEdit)).join("")||`<div class="empty" style="padding:24px">${icon("check")}<p>אין משימות</p></div>`}</div>
+
+    <div class="sec-title" style="margin:22px 0 12px;font-size:16px">הערות
+      <span class="st-line"></span>
+      ${canEdit?`<button class="btn btn-ghost btn-sm" onclick="addNote('${c.id}')">${icon("plus")} הערה</button>`:""}</div>
+    <div id="noteWrap">${c.notes.map(n=>noteItem(c.id,n,canEdit)).join("")||`<p style="color:var(--muted);font-size:14px">אין הערות</p>`}</div>
+
+    <div class="sec-title" style="margin:22px 0 12px;font-size:16px">מסמכים מצורפים
+      <span class="st-line"></span>
+      ${canEdit?`<button class="btn btn-ghost btn-sm" onclick="addFile('${c.id}')">${icon("upload")} קובץ</button>`:""}</div>
+    <div id="fileWrap">${c.files.map(f=>fileItem(c.id,f,canEdit)).join("")||`<p style="color:var(--muted);font-size:14px">אין קבצים מצורפים</p>`}</div>
+  `;
+}
+function refreshCourseBody(){
+  const c=DB.courses.find(x=>x.id===openCourseId); if(!c||!$("#drBody"))return;
+  const st=statusOf(c),m=ST_META[st],owner=officerById(c.owner),dur=daysBetween(c.start,c.end),prog=courseProgress(c);
+  const canEdit=ME.admin||c.cat===ME.cat, allDone=c.tasks.length&&c.tasks.every(t=>t.done);
+  $("#drBody").innerHTML=courseBody(c,{st,m,owner,dur,prog,dStart:daysFromToday(c.start),dEnd:daysFromToday(c.end),canEdit,allDone});
+}
+
+/* task / note / file item renderers */
+function taskItem(cid,t,canEdit){
+  const late = !t.done && t.due && daysFromToday(t.due)<0;
+  const asg = t.assignee?officerById(t.assignee):null;
+  return `<div class="task-item ${t.done?"done":""}">
+    <button class="task-check" ${canEdit?`onclick="toggleTask('${cid}','${t.id}')"`:"disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <div class="task-main">
+      <div class="task-name">${esc(t.name)}</div>
+      ${t.desc?`<div class="task-desc">${esc(t.desc)}</div>`:""}
+      <div class="task-tags">
+        ${t.due?`<span class="task-tag ${late?"late":""}">${icon("cal")}${fmtDate(t.due)}${late?" · באיחור":""}</span>`:""}
+        ${asg?`<span class="task-tag">${icon("users")}${esc(asg.name)}</span>`:""}
+        ${t.done&&t.doneDate?`<span class="task-tag" style="color:var(--st-done)">${icon("check")}בוצע ${fmtDate(t.doneDate)}</span>`:""}
+        ${t.notes?`<span class="task-tag">${icon("note")}${esc(t.notes)}</span>`:""}
+      </div>
+    </div>
+    ${canEdit?`<div class="task-actions">
+      <button onclick="editTask('${cid}','${t.id}')" title="ערוך">${icon("edit")}</button>
+      <button onclick="delTask('${cid}','${t.id}')" title="מחק">${icon("trash")}</button>
+    </div>`:""}
+  </div>`;
+}
+function noteItem(cid,n,canEdit){
+  return `<div class="note-item">${icon("note")}<div class="nt-txt">${esc(n.text)}<div class="nt-date">${fmtDate(n.date)}</div></div>
+    ${canEdit?`<button class="nt-del" onclick="delNote('${cid}','${n.id}')">${icon("trash")}</button>`:""}</div>`;
+}
+function fileItem(cid,f,canEdit){
+  const ext=(f.name.split(".").pop()||"").toUpperCase();
+  const col={PDF:"#c0554e",DOC:"#3b6cb0",DOCX:"#3b6cb0",XLS:"#3f8f5e",XLSX:"#3f8f5e",PPT:"#cf7a3a",PPTX:"#cf7a3a",PNG:"#8a6f9c",JPG:"#8a6f9c",JPEG:"#8a6f9c"}[ext]||"#5f6b7c";
+  return `<div class="doc-item"><div class="doc-ico" style="background:${col}">${esc(ext.slice(0,4)||"קובץ")}</div>
+    <div class="doc-info"><div class="dn">${esc(f.name)}</div><div class="dm">${esc(f.size||"")} · ${fmtDate(f.date)}</div></div>
+    ${canEdit?`<button class="task-actions" style="display:flex"><button onclick="delFile('${cid}','${f.id}')">${icon("trash")}</button></button>`:""}</div>`;
+}
+
+/* ---- task actions ---- */
+function toggleTask(cid,tid){
+  const c=DB.courses.find(x=>x.id===cid), t=c.tasks.find(x=>x.id===tid);
+  t.done=!t.done; t.doneDate=t.done?fmtISO(today()):null; saveCourse(cid);
+  refreshCourseBody(); renderNotifPanel();
+  if(c.tasks.length&&c.tasks.every(x=>x.done)) toast("הקורס מוכן — כל המשימות בוצעו ✔");
+}
+function taskForm(t={}){
+  return `<div class="field"><label>שם המשימה</label><input id="tName" value="${esc(t.name||"")}" placeholder="לדוגמה: לשלוח זימונים"></div>
+    <div class="field"><label>תיאור</label><textarea id="tDesc" placeholder="פרטים נוספים...">${esc(t.desc||"")}</textarea></div>
+    <div class="field-row">
+      <div class="field"><label>תאריך יעד</label><input type="date" id="tDue" value="${t.due||""}"></div>
+      <div class="field"><label>אחראי/ת</label><select id="tAsg">${DB.officers.map(o=>`<option value="${o.id}" ${t.assignee===o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</select></div>
+    </div>
+    <div class="field"><label>הערות</label><input id="tNotes" value="${esc(t.notes||"")}" placeholder="הערה קצרה (אופציונלי)"></div>`;
+}
+function addCourseTask(cid){
+  openModal(`<div class="mc-head"><h3>הוספת משימה</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body">${taskForm({assignee:ME.id})}</div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveNewTask('${cid}')">${icon("plus")} הוסף</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function saveNewTask(cid){
+  const name=$("#tName").value.trim(); if(!name){toast("יש להזין שם משימה");return;}
+  DB.courses.find(x=>x.id===cid).tasks.push({id:uid(),name,desc:$("#tDesc").value.trim(),due:$("#tDue").value||null,assignee:$("#tAsg").value,done:false,doneDate:null,notes:$("#tNotes").value.trim()});
+  saveCourse(cid); closeModal(); refreshCourseBody(); renderNotifPanel(); toast("המשימה נוספה");
+}
+function editTask(cid,tid){
+  const t=DB.courses.find(x=>x.id===cid).tasks.find(x=>x.id===tid);
+  openModal(`<div class="mc-head"><h3>עריכת משימה</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body">${taskForm(t)}</div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveEditTask('${cid}','${tid}')">שמור</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function saveEditTask(cid,tid){
+  const t=DB.courses.find(x=>x.id===cid).tasks.find(x=>x.id===tid);
+  t.name=$("#tName").value.trim()||t.name; t.desc=$("#tDesc").value.trim(); t.due=$("#tDue").value||null;
+  t.assignee=$("#tAsg").value; t.notes=$("#tNotes").value.trim();
+  saveCourse(cid); closeModal(); refreshCourseBody(); toast("המשימה עודכנה");
+}
+function delTask(cid,tid){
+  const c=DB.courses.find(x=>x.id===cid); c.tasks=c.tasks.filter(x=>x.id!==tid);
+  saveCourse(cid); refreshCourseBody(); renderNotifPanel(); toast("המשימה נמחקה");
+}
+
+/* ---- notes ---- */
+function addNote(cid){
+  openModal(`<div class="mc-head"><h3>הוספת הערה</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body"><div class="field"><label>תוכן ההערה</label><textarea id="nText" placeholder="לדוגמה: להזמין ציוד עד יום ראשון"></textarea></div></div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveNote('${cid}')">${icon("plus")} הוסף</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function saveNote(cid){
+  const txt=$("#nText").value.trim(); if(!txt){toast("יש להזין תוכן");return;}
+  DB.courses.find(x=>x.id===cid).notes.unshift({id:uid(),text:txt,date:fmtISO(today())});
+  saveCourse(cid); closeModal(); refreshCourseBody(); toast("ההערה נוספה");
+}
+function delNote(cid,nid){
+  const c=DB.courses.find(x=>x.id===cid); c.notes=c.notes.filter(x=>x.id!==nid); saveCourse(cid); refreshCourseBody();
+}
+
+/* ---- files (metadata only; offline placeholder) ---- */
+function addFile(cid){
+  openModal(`<div class="mc-head"><h3>צירוף מסמך</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">רישום קובץ בתיקיית הקורס. שם הקובץ יישמר לצד הקורס לצורך מעקב.</p>
+      <div class="field"><label>שם הקובץ</label><input id="fName" placeholder="לדוגמה: מצגת_פתיחה.pptx"></div>
+      <div class="field"><label>גודל / הערה</label><input id="fSize" placeholder="לדוגמה: 2.4MB"></div>
+    </div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveFile('${cid}')">${icon("upload")} צרף</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function saveFile(cid){
+  const name=$("#fName").value.trim(); if(!name){toast("יש להזין שם קובץ");return;}
+  DB.courses.find(x=>x.id===cid).files.unshift({id:uid(),name,size:$("#fSize").value.trim(),date:fmtISO(today())});
+  saveCourse(cid); closeModal(); refreshCourseBody(); toast("הקובץ צורף");
+}
+function delFile(cid,fid){
+  const c=DB.courses.find(x=>x.id===cid); c.files=c.files.filter(x=>x.id!==fid); saveCourse(cid); refreshCourseBody();
+}
+
+/* ---- course add/edit/delete (admin + category lead) ---- */
+function courseForm(c={}){
+  return `<div class="field"><label>שם הקורס</label><input id="cName" value="${esc(c.name||"")}"></div>
+    <div class="field"><label>תחום</label><select id="cCat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${c.cat===k?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
+    <div class="field-row">
+      <div class="field"><label>תאריך התחלה</label><input type="date" id="cStart" value="${c.start||""}"></div>
+      <div class="field"><label>תאריך סיום</label><input type="date" id="cEnd" value="${c.end||""}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>אחראי/ת</label><select id="cOwner">${DB.officers.map(o=>`<option value="${o.id}" ${c.owner===o.id?"selected":""}>${esc(o.name)} · ${esc(o.role)}</option>`).join("")}</select></div>
+      <div class="field"><label>סטטוס</label><select id="cStatus">
+        <option value="auto" ${(!c.status||c.status==="auto")?"selected":""}>אוטומטי (לפי תאריכים)</option>
+        <option value="cancelled" ${c.status==="cancelled"?"selected":""}>בוטל</option>
+      </select></div>
+    </div>`;
+}
+function addCourse(){
+  openModal(`<div class="mc-head"><h3>הוספת קורס</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body">${courseForm({cat:ME.cat||"instructors",owner:ME.id})}</div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveNewCourse()">${icon("plus")} הוסף</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function readCourseForm(){
+  const start=$("#cStart").value, end=$("#cEnd").value||start;
+  return {name:$("#cName").value.trim(),cat:$("#cCat").value,start,end,owner:$("#cOwner").value,status:$("#cStatus").value};
+}
+function saveNewCourse(){
+  const d=readCourseForm(); if(!d.name||!d.start){toast("יש להזין שם ותאריך התחלה");return;}
+  const s=new Date(d.start);
+  const tasks=DEFAULT_TASKS.map((t,i)=>{const due=new Date(s);due.setDate(due.getDate()-(DEFAULT_TASKS.length-i)*2);return{id:uid(),name:t,desc:"",due:fmtISO(due),assignee:d.owner,done:false,doneDate:null,notes:""};});
+  const nc={id:uid(),...d,tasks,notes:[],files:[]}; DB.courses.push(nc); saveCourse(nc.id); closeModal();
+  buildTabs(); if(VIEW==="courses")paintCourseList(); else render(); toast("הקורס נוסף");
+}
+function editCourse(id){
+  const c=DB.courses.find(x=>x.id===id);
+  openModal(`<div class="mc-head"><h3>עריכת קורס</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body">${courseForm(c)}</div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="saveEditCourse('${id}')">שמור</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function saveEditCourse(id){
+  const c=DB.courses.find(x=>x.id===id); Object.assign(c,readCourseForm());
+  saveCourse(id); closeModal();
+  if($("#drawer").classList.contains("on")) openCourse(id);
+  if(VIEW==="courses")paintCourseList(); else render();
+  toast("הקורס עודכן");
+}
+function deleteCourse(id){
+  const c=DB.courses.find(x=>x.id===id);
+  openModal(`<div class="mc-head"><h3>מחיקת קורס</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body"><p style="font-weight:600">למחוק את הקורס "<b>${esc(c.name)}</b>"? הפעולה אינה הפיכה.</p></div>
+    <div class="mc-foot"><button class="btn btn-danger" onclick="confirmDelCourse('${id}')">${icon("trash")} מחק</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function confirmDelCourse(id){
+  DB.courses=DB.courses.filter(x=>x.id!==id); removeCourse(id); closeModal(); closeDrawer();
+  buildTabs(); render(); toast("הקורס נמחק");
+}
+
+/* ===================== TASKS (personal + from courses) ===================== */
+function viewTasks(){
+  const todos=DB.todos[ME.id]||[];
+  // course tasks assigned to me OR in my courses
+  const courseTasks=[];
+  coursesForMe().forEach(c=>c.tasks.forEach(t=>{ if(t.assignee===ME.id||ME.admin||c.cat===ME.cat) courseTasks.push({...t,course:c}); }));
+  const openCT=courseTasks.filter(t=>!t.done).sort((a,b)=>(a.due||"9")>(b.due||"9")?1:-1);
+  const lateCT=openCT.filter(t=>t.due&&daysFromToday(t.due)<0);
+  return `<div class="view">
+    <div class="page-head"><h2>המשימות שלי</h2><p>משימות אישיות ומשימות מתוך ההכשרות שלך</p></div>
+    ${lateCT.length?`<div class="warn-flag danger">${icon("clock")} ${lateCT.length} משימות באיחור — כדאי לטפל</div>`:""}
+
+    <div class="sec-title" style="margin-top:6px">משימות אישיות
+      <span class="st-line"></span>
+      <button class="btn btn-ghost btn-sm" onclick="addPersonalTodo()">${icon("plus")} משימה</button></div>
+    <div id="todoWrap">${
+      todos.length? todos.map(personalTodoItem).join("")
+      : `<div class="empty" style="padding:30px">${icon("check")}<h3>אין משימות אישיות</h3><p>הוסף/י משימה עם כפתור הפלוס</p></div>`}</div>
+
+    <div class="sec-title">משימות מתוך הכשרות <span class="st-line"></span><span class="st-badge">${openCT.length} פתוחות</span></div>
+    ${openCT.length? openCT.map(t=>`
+      <div class="task-item" onclick="openCourse('${t.course.id}')" style="cursor:pointer">
+        <button class="task-check" onclick="event.stopPropagation();toggleTask('${t.course.id}','${t.id}');render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+        <div class="task-main"><div class="task-name">${esc(t.name)}</div>
+          <div class="task-tags">
+            <span class="task-tag" style="background:${CATS[t.course.cat].color}18;color:${CATS[t.course.cat].color};border-color:transparent">${icon("book")}${esc(t.course.name)}</span>
+            ${t.due?`<span class="task-tag ${daysFromToday(t.due)<0?"late":""}">${icon("cal")}${fmtDate(t.due)}</span>`:""}
+          </div></div>
+        <span style="color:var(--faint);align-self:center">${icon("arrow")}</span>
+      </div>`).join("")
+      : `<div class="empty" style="padding:26px">${icon("check")}<p>אין משימות פתוחות — כל הכבוד!</p></div>`}
+  </div>`;
+}
+function personalTodoItem(t){
+  const late=!t.done&&t.due&&daysFromToday(t.due)<0;
+  return `<div class="task-item ${t.done?"done":""}">
+    <button class="task-check" onclick="togglePersonal('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <div class="task-main"><div class="task-name">${esc(t.name)}</div>
+      <div class="task-tags">${t.due?`<span class="task-tag ${late?"late":""}">${icon("cal")}${fmtDate(t.due)}${late?" · באיחור":""}</span>`:""}</div></div>
+    <div class="task-actions"><button onclick="delPersonal('${t.id}')">${icon("trash")}</button></div>
+  </div>`;
+}
+function addPersonalTodo(){
+  openModal(`<div class="mc-head"><h3>משימה אישית חדשה</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body"><div class="field"><label>שם המשימה</label><input id="ptName" placeholder="מה צריך לעשות?"></div>
+    <div class="field"><label>תאריך יעד</label><input type="date" id="ptDue"></div></div>
+    <div class="mc-foot"><button class="btn btn-primary" onclick="savePersonal()">${icon("plus")} הוסף</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function savePersonal(){
+  const name=$("#ptName").value.trim(); if(!name){toast("יש להזין שם משימה");return;}
+  (DB.todos[ME.id]=DB.todos[ME.id]||[]).unshift({id:uid(),name,due:$("#ptDue").value||null,done:false});
+  saveTodos(ME.id); closeModal(); render(); toast("המשימה נוספה");
+}
+function togglePersonal(id){ const t=(DB.todos[ME.id]||[]).find(x=>x.id===id); t.done=!t.done; saveTodos(ME.id); render(); }
+function delPersonal(id){ DB.todos[ME.id]=(DB.todos[ME.id]||[]).filter(x=>x.id!==id); saveTodos(ME.id); render(); }
+
+/* ===================== CALENDAR ===================== */
+function viewCal(){
+  if(!calMonth){ calMonth=new Date(); calMonth.setDate(1); }
+  return `<div class="view">
+    <div class="page-head"><h2>לוח שנה</h2><p>כל קורס מוצג בצבע התחום שלו · לחיצה פותחת את הקורס</p></div>
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button onclick="calShift(-1)">${icon("arrow")}</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button onclick="calShift(1)" style="transform:scaleX(-1)">${icon("arrow")}</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="calToday()">${icon("cal")} היום</button>
+    </div>
+    <div class="legend" style="margin-bottom:14px">${Object.entries(CATS).map(([k,v])=>`<span class="lg"><span class="sw" style="background:${v.color}"></span>${v.short}</span>`).join("")}</div>
+    <div id="calBody"></div>
+  </div>`;
+}
+function paintCal(){
+  const t=$("#calTitle"); if(!t)return;
+  t.textContent=`${MONTHS[calMonth.getMonth()]} ${calMonth.getFullYear()}`;
+  const y=calMonth.getFullYear(), mo=calMonth.getMonth();
+  const first=new Date(y,mo,1).getDay(), days=new Date(y,mo+1,0).getDate();
+  const tdy=today();
+  const my=coursesForMe();
+  let cells=`<div class="cal-grid">${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join("")}`;
+  for(let i=0;i<first;i++) cells+=`<div class="cal-cell pad"></div>`;
+  for(let d=1;d<=days;d++){
+    const date=new Date(y,mo,d), iso=fmtISO(date);
+    const evs=my.filter(c=> parse(c.start)<=date && date<=parse(c.end));
+    const isToday=date.getTime()===tdy.getTime();
+    const shown=evs.slice(0,3).map(c=>`<div class="cal-ev" style="background:${ST_META[statusOf(c)].color}" data-course="${c.id}" title="${esc(c.name)}">${esc(c.name)}</div>`).join("");
+    cells+=`<div class="cal-cell ${isToday?"today":""}"><div class="cal-daynum">${d}</div>${shown}${evs.length>3?`<div class="cal-more">+${evs.length-3} נוספים</div>`:""}</div>`;
+  }
+  cells+=`</div>`;
+  $("#calBody").innerHTML=cells;
+  $$(".cal-ev","#calBody"?$("#calBody"):document).forEach(e=>e.onclick=()=>openCourse(e.dataset.course));
+}
+function calShift(n){ calMonth.setMonth(calMonth.getMonth()+n); paintCal(); }
+function calToday(){ calMonth=new Date(); calMonth.setDate(1); paintCal(); }
+
+/* ===================== ANNUAL BOARD ===================== */
+let boardFilter={owner:"all",cat:"all",status:"all",q:""};
+function viewBoard(){
+  const ownerOpts = ME.admin ? `<select class="select" id="bOwner"><option value="all">כל האחראים</option>${DB.officers.filter(o=>!o.admin).map(o=>`<option value="${o.id}" ${boardFilter.owner===o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : "";
+  const catOpts = ME.admin ? `<select class="select" id="bCat"><option value="all">כל התחומים</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${boardFilter.cat===k?"selected":""}>${esc(v.short)}</option>`).join("")}</select>` : "";
+  return `<div class="view">
+    <div class="page-head"><h2>לוח בקרה שנתי</h2><p>כל ההכשרות לאורך 2026 · חודש אחר חודש</p></div>
+    <div id="boardWarn"></div>
+    <div class="toolbar">
+      <div class="search">${icon("search")}<input id="bSearch" placeholder="חיפוש קורס / אחראי..." value="${esc(boardFilter.q)}"></div>
+      ${ownerOpts}${catOpts}
+      <select class="select" id="bStatus"><option value="all">כל הסטטוסים</option>
+        ${Object.entries(ST_META).map(([k,v])=>`<option value="${k}" ${boardFilter.status===k?"selected":""}>${v.label}</option>`).join("")}</select>
+    </div>
+    <div class="board-scroll"><div class="board" id="boardCols"></div></div>
+  </div>`;
+}
+function paintBoard(){
+  const cols=$("#boardCols"); if(!cols)return;
+  let list=coursesForMe();
+  const f=boardFilter;
+  if(f.owner!=="all") list=list.filter(c=>c.owner===f.owner);
+  if(f.cat!=="all") list=list.filter(c=>c.cat===f.cat);
+  if(f.status!=="all") list=list.filter(c=>statusOf(c)===f.status);
+  if(f.q){ const q=f.q.trim(); list=list.filter(c=>c.name.includes(q)||(officerById(c.owner)?.name||"").includes(q)); }
+  const curMonth=new Date().getMonth();
+  let html="";
+  for(let mo=2;mo<=11;mo++){ // Mar..Dec (graph range)
+    const ev=list.filter(c=>parse(c.start).getMonth()===mo || (parse(c.start).getMonth()<mo && parse(c.end).getMonth()>=mo)).sort((a,b)=>parse(a.start)-parse(b.start));
+    html+=`<div class="board-col ${mo===curMonth?"now":""}">
+      <div class="board-col-head">${MONTHS[mo]}<div class="bc-count">${ev.length} הכשרות</div></div>
+      ${ev.map(c=>{const m=ST_META[statusOf(c)];return `<button class="board-card" style="--sc:${m.color}" data-course="${c.id}">
+        <span class="bc-badge"></span>
+        <div class="bc-name">${esc(c.name)}</div>
+        <div class="bc-date">${icon("cal")}${fmtRange(c.start,c.end)}</div>
+      </button>`;}).join("")||`<div style="color:var(--faint);font-size:12px;text-align:center;padding:14px 0">—</div>`}
+    </div>`;
+  }
+  cols.innerHTML=html;
+  $$(".board-card",cols).forEach(b=>b.onclick=()=>openCourse(b.dataset.course));
+  // overload / conflict detection (admin)
+  paintBoardWarnings(list);
+}
+function paintBoardWarnings(list){
+  const w=$("#boardWarn"); if(!w)return;
+  const msgs=[];
+  // per-officer overload: 2+ courses overlapping same week
+  const byOwner={};
+  list.forEach(c=>{ (byOwner[c.owner]=byOwner[c.owner]||[]).push(c); });
+  Object.entries(byOwner).forEach(([oid,cs])=>{
+    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
+      const a=cs[i],b=cs[j];
+      const overlap = parse(a.start)<=parse(b.end) && parse(b.start)<=parse(a.end);
+      const wk = Math.abs(daysFromToday(a.start)-daysFromToday(b.start))<=6;
+      if(overlap){ const o=officerById(oid); msgs.push({danger:true,txt:`התנגשות: ${o?.name||""} — "${a.name}" ו-"${b.name}" חופפים בתאריכים`}); }
+      else if(wk && parse(a.start).getMonth()===parse(b.start).getMonth()){ const o=officerById(oid); msgs.push({danger:false,txt:`עומס: ${o?.name||""} — שני קורסים באותו שבוע (${fmtDate(a.start)}, ${fmtDate(b.start)})`}); }
+    }
+  });
+  const uniq=[...new Map(msgs.map(m=>[m.txt,m])).values()].slice(0,6);
+  w.innerHTML = uniq.map(m=>`<div class="warn-flag ${m.danger?"danger":""}">${icon("clock")}${esc(m.txt)}</div>`).join("");
+}
+
+/* ===================== DOCUMENTS ===================== */
+function viewDocs(){
+  const my=coursesForMe().filter(c=>c.files.length).sort((a,b)=>parse(a.start)-parse(b.start));
+  const total=my.reduce((n,c)=>n+c.files.length,0);
+  return `<div class="view">
+    <div class="page-head"><h2>מסמכים</h2><p>תיקיית קבצים לכל קורס · ${total} קבצים סה"כ</p></div>
+    ${my.length? my.map(c=>`
+      <div class="chart-card" style="margin-bottom:14px;padding:16px 18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="cat-tag" style="background:${CATS[c.cat].color}22;color:${CATS[c.cat].color}">${CATS[c.cat].short}</span><b>${esc(c.name)}</b></div>
+          <button class="btn btn-ghost btn-sm" onclick="openCourse('${c.id}')">פתח קורס ${icon("arrow")}</button>
+        </div>
+        ${c.files.map(f=>fileItem(c.id,f,false)).join("")}
+      </div>`).join("")
+    : `<div class="empty">${icon("doc")}<h3>אין מסמכים עדיין</h3><p>ניתן לצרף קבצים מתוך מסך של כל קורס</p></div>`}
+  </div>`;
+}
+
+/* ===================== STATISTICS ===================== */
+function donut(data,size=180){
+  const total=data.reduce((s,d)=>s+d.v,0)||1, R=size/2, r=R-4, cx=R,cy=R, sw=26;
+  let a=-Math.PI/2, out="";
+  data.forEach(d=>{
+    const frac=d.v/total, a2=a+frac*Math.PI*2;
+    const x1=cx+r*Math.cos(a), y1=cy+r*Math.sin(a), x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
+    const large=frac>.5?1:0;
+    if(d.v>0) out+=`<path d="M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="${d.c}" stroke-width="${sw}" stroke-linecap="butt"/>`;
+    a=a2;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;max-width:100%;height:auto">${out}
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${total}</text>
+    <text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="var(--muted)">קורסים</text></svg>`;
+}
+function barChart(data,h=200){
+  const max=Math.max(...data.map(d=>d.v),1), w=Math.max(data.length*64,240), pad=30, bw=34;
+  let bars="";
+  data.forEach((d,i)=>{
+    const bh=(d.v/max)*(h-pad-24), x=i*64+16, y=h-pad-bh;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${d.c}"/>
+      <text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${d.v}</text>
+      <text x="${x+bw/2}" y="${h-10}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(d.l)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;min-width:${w}px">${bars}</svg>`;
+}
+function lineChart(monthly,h=200){
+  const w=760, pad=34, max=Math.max(...monthly,1), n=monthly.length;
+  const step=(w-pad*2)/(n-1);
+  const pts=monthly.map((v,i)=>[pad+i*step, h-24-(v/max)*(h-50)]);
+  const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=path+` L ${pts[n-1][0]} ${h-24} L ${pts[0][0]} ${h-24} Z`;
+  let dots=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--navy)"/>
+    <text x="${p[0]}" y="${h-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${MONTHS[i+2].slice(0,3)}</text>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;min-width:640px">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--navy)" stop-opacity=".22"/><stop offset="1" stop-color="var(--navy)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#lg)"/><path d="${path}" fill="none" stroke="var(--navy)" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function viewStats(){
+  const my=coursesForMe();
+  const byCat=Object.entries(CATS).map(([k,v])=>({l:v.short,v:my.filter(c=>c.cat===k).length,c:v.color}));
+  const byStatus=["done","active","soon","future"].map(k=>({l:ST_META[k].label,v:my.filter(c=>statusOf(c)===k).length,c:ST_META[k].hex}));
+  // monthly courses Mar..Dec
+  const monthly=[]; for(let mo=2;mo<=11;mo++) monthly.push(my.filter(c=>parse(c.start).getMonth()===mo).length);
+  const totalTasks=my.reduce((n,c)=>n+c.tasks.length,0), doneTasks=my.reduce((n,c)=>n+c.tasks.filter(t=>t.done).length,0);
+  const compPct=totalTasks?Math.round(doneTasks/totalTasks*100):0;
+
+  return `<div class="view">
+    <div class="page-head"><h2>סטטיסטיקה</h2><p>סיכום ההכשרות והמשימות שלך · מתעדכן אוטומטית</p></div>
+    <div class="stat-row">
+      <div class="stat"><div class="ico" style="background:var(--navy-soft);color:var(--navy)">${icon("book")}</div><div class="num">${my.length}</div><div class="lbl">סה"כ הכשרות</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-done-bg);color:var(--st-done)">${icon("check")}</div><div class="num">${my.filter(c=>statusOf(c)==="done").length}</div><div class="lbl">הסתיימו</div></div>
+      <div class="stat"><div class="ico" style="background:var(--sage-soft);color:var(--sage)">${icon("list")}</div><div class="num">${totalTasks}</div><div class="lbl">סה"כ משימות</div></div>
+      <div class="stat"><div class="ico" style="background:var(--brass-soft);color:var(--brass)">${icon("target")}</div><div class="num">${compPct}%</div><div class="lbl">אחוז השלמה</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><h3>חלוקה לפי תחום</h3><div class="ch-sub">כמה הכשרות בכל תחום</div>
+        <div style="display:flex;justify-content:center">${donut(byCat)}</div>
+        <div class="legend">${byCat.map(d=>`<span class="lg"><span class="sw" style="background:${d.c}"></span>${d.l} (${d.v})</span>`).join("")}</div></div>
+      <div class="chart-card"><h3>חלוקה לפי סטטוס</h3><div class="ch-sub">מצב ההכשרות כרגע</div>
+        <div style="overflow-x:auto">${barChart(byStatus)}</div></div>
+      <div class="chart-card" style="grid-column:1/-1"><h3>קו זמן שנתי</h3><div class="ch-sub">כמות קורסים מתחילים בכל חודש</div>
+        <div style="overflow-x:auto">${lineChart(monthly)}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ===================== WORKLOAD ===================== */
+function viewLoads(){
+  const officers=DB.officers.filter(o=>!o.admin);
+  const rows=officers.map(o=>{
+    const cs=DB.courses.filter(c=>c.cat===o.cat);
+    const active=cs.filter(c=>statusOf(c)==="active").length;
+    const done=cs.filter(c=>statusOf(c)==="done").length;
+    const openT=cs.reduce((n,c)=>n+c.tasks.filter(t=>!t.done).length,0);
+    return {o,total:cs.length,active,done,openT};
+  }).sort((a,b)=>b.total-a.total);
+  const max=Math.max(...rows.map(r=>r.total),1);
+  const busiest=rows[0];
+  return `<div class="view">
+    <div class="page-head"><h2>גרף עומסים</h2><p>חלוקת ההכשרות והמשימות בין הקצינים</p></div>
+    ${busiest?`<div class="warn-flag">${icon("flag")} הקצין/ה העמוס/ה ביותר: <b>&nbsp;${esc(busiest.o.name)}</b>&nbsp;— ${busiest.total} הכשרות</div>`:""}
+    <div class="chart-card">
+      ${rows.map(r=>`<div class="load-row">
+        <span class="load-av" style="background:${catColor(r.o.cat)}">${esc(initials(r.o.name))}</span>
+        <div class="load-info"><div class="load-name">${esc(r.o.name)} <span style="color:var(--muted);font-weight:500;font-size:12px">· ${esc(CATS[r.o.cat]?.short||"")}</span></div>
+          <div class="load-bar"><span style="width:${r.total/max*100}%;background:${catColor(r.o.cat)}"></span></div>
+          <div style="display:flex;gap:12px;margin-top:6px;font-size:11.5px;color:var(--muted);font-weight:600">
+            <span>${r.active} פעילים</span><span>${r.done} הסתיימו</span><span>${r.openT} משימות פתוחות</span></div>
+        </div>
+        <span class="load-num">${r.total}</span>
+      </div>`).join("")}
+    </div>
+    <div class="chart-grid" style="margin-top:16px">
+      <div class="chart-card"><h3>הכשרות לכל קצין</h3><div class="ch-sub">השוואת עומס שנתי</div>
+        <div style="overflow-x:auto">${barChart(rows.map(r=>({l:r.o.name.split(" ")[0],v:r.total,c:catColor(r.o.cat)})))}</div></div>
+      <div class="chart-card"><h3>משימות פתוחות לכל קצין</h3><div class="ch-sub">היכן מרוכזת העבודה</div>
+        <div style="overflow-x:auto">${barChart(rows.map(r=>({l:r.o.name.split(" ")[0],v:r.openT,c:"var(--brass)"})).map(d=>({...d,c:"#b8955a"})))}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ===================== ADMIN DASHBOARD ===================== */
+function viewAdmin(){
+  const all=DB.courses;
+  const done=all.filter(c=>statusOf(c)==="done").length;
+  const active=all.filter(c=>statusOf(c)==="active").length;
+  const future=all.filter(c=>statusOf(c)==="future"||statusOf(c)==="soon").length;
+  const totalTasks=all.reduce((n,c)=>n+c.tasks.length,0);
+  const openTasks=all.reduce((n,c)=>n+c.tasks.filter(t=>!t.done).length,0);
+  const lateTasks=all.reduce((n,c)=>n+c.tasks.filter(t=>!t.done&&t.due&&daysFromToday(t.due)<0).length,0);
+  // busiest officer
+  const officers=DB.officers.filter(o=>!o.admin);
+  const load=officers.map(o=>({o,n:all.filter(c=>c.cat===o.cat).length})).sort((a,b)=>b.n-a.n);
+  const busiest=load[0];
+  const upcoming=all.filter(c=>statusOf(c)!=="done"&&statusOf(c)!=="cancelled").sort((a,b)=>parse(a.start)-parse(b.start))[0];
+  const durs=all.map(c=>({c,d:daysBetween(c.start,c.end)}));
+  const longest=durs.slice().sort((a,b)=>b.d-a.d)[0], shortest=durs.slice().sort((a,b)=>a.d-b.d)[0];
+
+  const perOfficer=officers.map(o=>{
+    const cs=all.filter(c=>c.cat===o.cat);
+    const tt=cs.reduce((n,c)=>n+c.tasks.length,0), dt=cs.reduce((n,c)=>n+c.tasks.filter(t=>t.done).length,0);
+    return {o,total:cs.length,active:cs.filter(c=>statusOf(c)==="active").length,done:cs.filter(c=>statusOf(c)==="done").length,
+      future:cs.filter(c=>["future","soon"].includes(statusOf(c))).length,open:tt-dt,pct:tt?Math.round(dt/tt*100):0};
+  });
+
+  return `<div class="view">
+    <div class="page-head"><h2>ניהול בית הספר</h2><p>תמונת מצב כוללת · ${DB.courses.length} הכשרות · ${DB.officers.filter(o=>!o.admin).length} קצינים</p></div>
+    <div class="stat-row">
+      <div class="stat"><div class="ico" style="background:var(--navy-soft);color:var(--navy)">${icon("book")}</div><div class="num">${all.length}</div><div class="lbl">סה"כ קורסים השנה</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-active-bg);color:var(--st-active)">${icon("fire")}</div><div class="num">${active}</div><div class="lbl">פעילים כעת</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-future-bg);color:var(--st-future)">${icon("cal")}</div><div class="num">${future}</div><div class="lbl">עתידיים</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-done-bg);color:var(--st-done)">${icon("check")}</div><div class="num">${done}</div><div class="lbl">הסתיימו</div></div>
+      <div class="stat"><div class="ico" style="background:var(--brass-soft);color:var(--brass)">${icon("list")}</div><div class="num">${openTasks}</div><div class="lbl">משימות פתוחות</div></div>
+      <div class="stat"><div class="ico" style="background:var(--st-active-bg);color:var(--st-active)">${icon("clock")}</div><div class="num">${lateTasks}</div><div class="lbl">משימות באיחור</div></div>
+    </div>
+
+    <div class="sec-title">נקודות מפתח <span class="st-line"></span></div>
+    <div class="hl-grid">
+      <div class="hl-card"><div class="hl-ico" style="background:var(--st-active-bg);color:var(--st-active)">${icon("flag")}</div><div><div class="hl-lbl">הקצין העמוס ביותר</div><div class="hl-val">${busiest?esc(busiest.o.name)+" · "+busiest.n+" הכשרות":"—"}</div></div></div>
+      <div class="hl-card"><div class="hl-ico" style="background:var(--st-soon-bg);color:var(--st-soon)">${icon("clock")}</div><div><div class="hl-lbl">הקורס הקרוב ביותר</div><div class="hl-val">${upcoming?esc(upcoming.name)+" · "+fmtDate(upcoming.start):"—"}</div></div></div>
+      <div class="hl-card"><div class="hl-ico" style="background:var(--sage-soft);color:var(--sage)">${icon("hourglass")}</div><div><div class="hl-lbl">הקורס הארוך ביותר</div><div class="hl-val">${longest?esc(longest.c.name)+" · "+longest.d+" ימים":"—"}</div></div></div>
+      <div class="hl-card"><div class="hl-ico" style="background:var(--navy-soft);color:var(--navy)">${icon("target")}</div><div><div class="hl-lbl">הקורס הקצר ביותר</div><div class="hl-val">${shortest?esc(shortest.c.name)+" · "+shortest.d+" "+(shortest.d===1?"יום":"ימים"):"—"}</div></div></div>
+    </div>
+
+    <div class="sec-title">מצב לפי קצין <span class="st-line"></span></div>
+    <div class="chart-card" style="overflow-x:auto">
+      <table class="admin-tbl">
+        <thead><tr><th>קצין/ה</th><th>תחום</th><th>סה"כ</th><th>פעילים</th><th>עתידיים</th><th>הסתיימו</th><th>משימות פתוחות</th><th>אחוז השלמה</th></tr></thead>
+        <tbody>${perOfficer.map(r=>`<tr>
+          <td><div class="oname"><span class="av" style="background:${catColor(r.o.cat)}">${esc(initials(r.o.name))}</span>${esc(r.o.name)}</div></td>
+          <td style="color:var(--muted)">${esc(CATS[r.o.cat]?.short||"")}</td>
+          <td><b>${r.total}</b></td><td>${r.active}</td><td>${r.future}</td><td>${r.done}</td>
+          <td>${r.open}</td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="mini-prog"><span style="width:${r.pct}%"></span></div><b>${r.pct}%</b></div></td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">ניהול מהיר <span class="st-line"></span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="addCourse()">${icon("plus")} הוסף קורס</button>
+      <button class="btn btn-ghost" onclick="VIEW='board';render()">${icon("layers")} לוח שנתי</button>
+      <button class="btn btn-ghost" onclick="VIEW='loads';render()">${icon("flag")} עומסים</button>
+      <button class="btn btn-danger" onclick="resetData()">${icon("trash")} אפס נתונים</button>
+    </div>
+  </div>`;
+}
+function resetData(){
+  openModal(`<div class="mc-head"><h3>איפוס נתונים</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="mc-body"><p style="font-weight:600">לאפס את כל הנתונים לברירת המחדל מהגרף השנתי? כל השינויים (משימות, הערות, קבצים) יימחקו.</p></div>
+    <div class="mc-foot"><button class="btn btn-danger" onclick="confirmReset()">${icon("trash")} אפס הכל</button><button class="btn btn-ghost" onclick="closeModal()">ביטול</button></div>`);
+}
+function confirmReset(){ closeModal(); toast("מאפס נתונים..."); Promise.resolve(resetAll()).then(()=>toast("הנתונים אופסו")); }
+
+/* ===================== WIRE VIEW ===================== */
+function wireView(){
+  // dashboard / nav cards
+  $$("[data-tab]","#main"?$("#main"):document).forEach(el=>{ if(el.classList.contains("nav-card")||el.classList.contains("stat")) el.onclick=()=>{VIEW=el.dataset.tab;render();window.scrollTo({top:0,behavior:"smooth"});}; });
+  if(VIEW==="courses"){
+    paintCourseList();
+    const s=$("#courseSearch"); if(s) s.oninput=()=>{courseFilter.q=s.value;paintCourseList();};
+    const mo=$("#courseMonth"); if(mo) mo.onchange=()=>{courseFilter.month=mo.value;paintCourseList();};
+    $$('[data-st]').forEach(b=>b.onclick=()=>{courseFilter.status=b.dataset.st;render();});
+    $$('[data-cat]').forEach(b=>b.onclick=()=>{courseFilter.cat=courseFilter.cat===b.dataset.cat?"all":b.dataset.cat;render();});
+    const ac=$("#addCourseBtn"); if(ac) ac.onclick=addCourse;
+  }
+  if(VIEW==="cal") paintCal();
+  if(VIEW==="board"){
+    paintBoard();
+    const s=$("#bSearch"); if(s) s.oninput=()=>{boardFilter.q=s.value;paintBoard();};
+    ["bOwner","bCat","bStatus"].forEach(id=>{const e=$("#"+id);if(e)e.onchange=()=>{const k=id==="bOwner"?"owner":id==="bCat"?"cat":"status";boardFilter[k]=e.value;paintBoard();};});
+  }
+}
+
+/* ===================== BOOT ===================== */
+function boot(){
+  initTheme();
+  DB = { officers:[], courses:[], todos:{}, notifRead:{} };  // placeholder until data source is ready
+  cloudBoot(()=>{
+    renderLogin();
+    const cur=localStorage.getItem("bhd_current");
+    if(cur && officerById(cur)) login(cur);
+  });
+}
+boot();
+</script>
+</body>
+</html>
