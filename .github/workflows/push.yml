@@ -1,0 +1,40 @@
+name: התראות מרכז ההכשרות
+on:
+  schedule:
+    - cron: "27,57 4-9 * * *"
+    - cron: "57 12-17 * * 4"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "מה לשלוח עכשיו"
+        type: choice
+        default: test
+        options: [test, daily, summary]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: hc-push
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: שליחה
+        run: |
+          if [ -f push/send.mjs ]; then cd push; fi
+          npm install --no-audit --no-fund
+          node send.mjs
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          MODE: ${{ inputs.mode }}
+      - name: שמירת התזמון פעיל
+        if: always()
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/push.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
