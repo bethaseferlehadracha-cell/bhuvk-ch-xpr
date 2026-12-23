@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>מרכז ההכשרות — בית הספר להדרכה</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מרכז ההכשרות">
+<meta name="theme-color" content="#22243A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap" rel="stylesheet">
@@ -259,13 +265,13 @@ button.chk:hover{border-color:var(--mu-ok)}
 .rv-scroll{overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .rv{min-width:860px;position:relative}
 .rv-months{display:grid;grid-template-columns:110px 1fr}
-.rv-months .mm{display:grid;grid-template-columns:repeat(10,1fr)}
+.rv-months .mm{display:grid;grid-template-columns:repeat(12,1fr)}
 .rv-months .mm div{font-size:12px;font-weight:700;color:var(--mu-muted);padding:0 6px 8px;border-inline-start:1px dashed var(--mu-border)}
 .rv-months .mm div.now{color:var(--mu-ink1)}
 .lane{display:grid;grid-template-columns:110px 1fr;align-items:stretch;border-top:1px solid var(--mu-border)}
 .lane-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;position:sticky;inset-inline-start:0;z-index:4;background:var(--mu-card)}
 .lane-name i{width:8px;height:8px;border-radius:50%}
-.lane-track{position:relative;background:repeating-linear-gradient(to left,transparent 0 calc(10% - 1px),var(--mu-border) calc(10% - 1px) 10%)}
+.lane-track{position:relative;background:repeating-linear-gradient(to left,transparent 0 calc(100%/12 - 1px),var(--mu-border) calc(100%/12 - 1px) calc(100%/12))}
 .ev{position:absolute;height:9px;border-radius:9px;background:var(--c);min-width:9px;transition:transform .2s;cursor:pointer;padding:0}
 .ev.past{opacity:.3}
 .ev.act{box-shadow:0 0 0 3px var(--mu-card),0 0 0 5px var(--c)}
@@ -511,6 +517,25 @@ button.chk:hover{border-color:var(--mu-ok)}
 .notif.on{display:flex;animation:pop .25s both}
 .np-head{padding:15px 18px;border-bottom:1px solid var(--mu-border);display:flex;align-items:center;justify-content:space-between}
 .np-head h3{font-size:16px;font-weight:800}
+.np-foot{border-top:1px solid var(--mu-border);padding:10px 14px}
+.np-foot .btn{width:100%}
+.tr-grid{columns:2;column-gap:16px}
+.tr-sec{break-inside:avoid;margin-bottom:16px;border-top:4px solid var(--c)}
+.tr-sec h3{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800}
+.tr-sec h3 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tr-sec h3 em{margin-inline-start:auto;font-style:normal;font-size:13px;color:var(--mu-muted)}
+.tr-row{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--mu-border);margin-top:4px}
+.tr-row .x{flex:1;min-width:0;text-align:start}
+.tr-row b{display:block;font-size:14.5px;font-weight:700}
+.tr-row small{display:block;font-size:13px;color:var(--mu-muted)}
+.tr-row.done{opacity:.6}.tr-row.done b{text-decoration:line-through}
+.tr-mon{font-weight:700;font-size:13px;color:var(--mu-ink1);margin:16px 0 4px}
+.push-card{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--hc-vio-soft)}
+.push-card div{flex:1;min-width:200px}.push-card b{display:block;font-size:16px}
+.steps{display:flex;flex-direction:column;gap:12px;margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;font-size:15px;line-height:1.5}
+.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:9px;background:var(--hc-vio-soft);color:var(--mu-ink1);font-weight:800;display:grid;place-items:center}
+@media (max-width:900px){.tr-grid{columns:1}}
 .np-head button{font-size:12.5px;font-weight:700;color:var(--mu-ink3)}
 .np-list{overflow-y:auto;padding:8px}
 .np-item{display:flex;gap:11px;padding:11px 12px;border-radius:13px;cursor:pointer;text-align:start;width:100%}
@@ -613,7 +638,7 @@ button.chk:hover{border-color:var(--mu-ok)}
 <div class="overlay" id="overlay"></div>
 <aside class="sheet" id="sheet" aria-modal="true" role="dialog"></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
-<div class="notif" id="notif"><div class="np-head"><h3>התראות</h3><button id="markAll">סימון הכל כנקרא</button></div><div class="np-list" id="npList"></div></div>
+<div class="notif" id="notif"><div class="np-head"><h3>התראות</h3><button id="markAll">סימון הכל כנקרא</button></div><div class="np-list" id="npList"></div><div class="np-foot"><button class="btn sm" onclick="pushSheet()">התראות לטלפון</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="conn hide" id="conn"><i></i><span>מצב מקומי</span></div>
 <input type="file" id="fileInput" multiple class="hide">
@@ -641,7 +666,7 @@ const FIREBASE_CONFIG={
   measurementId:"G-FMRFSS8Y95"
 };
 const STORE_KEY="bhd_training_center_v1";
-const DATA_VERSION=3;
+const DATA_VERSION=4;
 const MAX_FILE=25*1024*1024;      // בענן – הקובץ נשמר בחלקים
 const MAX_FILE_LOCAL=700*1024;    // במצב מקומי (בלי ענן) – מגבלת הדפדפן
 const CHUNK=800000;               // תווים לכל חלק (רשומה ב-Firestore מוגבלת ל-1MB)
@@ -699,12 +724,13 @@ const CATS={
   instructors:   {name:"הכשרות מדריכים",       short:"מדריכים",      v:"--hc-cat2"},
   instr_officers:{name:"הכשרות קציני הדרכה",   short:"קציני הדרכה",  v:"--hc-cat3"},
   rmd:           {name:"הכשרות רמ\"די הדרכה",   short:"רמ\"די הדרכה", v:"--hc-cat4"},
+  school:        {name:"כלל בית הספר",         short:"כלל ביה״ס",    v:"--hc-staff"},
 };
 const catVar=c=>CATS[c]?`var(${CATS[c].v})`:"var(--mu-primary)";
 const SEED_OFFICERS=[
   {id:"uri",   name:"אורי פנקר",        rank:"סא\"ל", role:"מפקדת בית הספר",            cat:null, admin:true},
   {id:"roni",  name:"רוני חלילוב טיסמן", rank:"רס\"ן", role:"מפקדת הכשרות מפקדים",        cat:"commanders", lead:true},
-  {id:"sara",  name:"יערה גוס",         rank:"סגן",   role:"קצינת הכשרות מפקדים",        cat:"commanders"},
+  {id:"sara",  name:"יערה גוס",         rank:"סגן",   role:"קצינת הכשרות מפקדים",        cat:"commanders", overseer:true},
   {id:"talia", name:"טליה אלבז",        rank:"סרן",   role:"מפקדת הכשרות מדריכים",       cat:"instructors", lead:true},
   {id:"sarak", name:"הילה קול",         rank:"",      role:"קצינת הכשרות מדריכים",       cat:"instructors"},
   {id:"lihi",  name:"ליהי משעל",        rank:"סגן",   role:"קצינת הכשרות מדריכים",       cat:"instructors"},
@@ -785,24 +811,145 @@ const daysFrom=iso=>Math.round((parse(iso)-today())/864e5);
 const relDay=iso=>{const d=daysFrom(iso);return d===0?"היום":d===1?"מחר":d===-1?"אתמול":d<0?`לפני ${-d} ימים`:`בעוד ${d} ימים`};
 const timeAgo=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return"עכשיו";if(m<60)return`לפני ${m} דק׳`;const h=Math.round(m/60);if(h<24)return`לפני ${h} שע׳`;const d=Math.round(h/24);return d===1?"אתמול":`לפני ${d} ימים`};
 
+/* ===================== לוח 2027 (מתוך "לוח-מועדים-2027.xlsx") =====================
+   [מספר, שם, תחום, התחלה, סיום, סוג] · תאריכי המשימות מחושבים לפי הכללים שבלשונית "הגדרות" */
+const CAT27=[
+  [1,"ש\"כ מדריכים מקצועיים","instructors","2027-01-03","2027-01-03","shk"],
+  [2,"פורום מג\"די פיקוד","commanders","2027-01-07","2027-01-07","forum"],
+  [3,"ש\"כ רמ\"דים מקצועיים","rmd","2027-01-07","2027-01-07","shk"],
+  [4,"פורום מ\"מ קמ\"ד","instructors","2027-01-10","2027-01-10","forum"],
+  [5,"ש\"כ קה\"דים","instr_officers","2027-01-10","2027-01-10","shk"],
+  [6,"כנס הדרכה זרועי","school","2027-01-14","2027-01-14","shk"],
+  [7,"ש\"כ מד\"ביות","instructors","2027-01-17","2027-01-17","shk"],
+  [8,"ש\"כ בקרים","school","2027-01-19","2027-01-19","shk"],
+  [9,"ש\"כ מד\"רי בא\"ח","rmd","2027-01-21","2027-01-21","shk"],
+  [10,"פורום רע\"ני מקצועות","commanders","2027-02-04","2027-02-04","forum"],
+  [11,"קורס מש\"קי צפ\"ה","instructors","2027-02-07","2027-02-18","course"],
+  [12,"פורום מג\"די בא\"ח","commanders","2027-02-11","2027-02-11","forum"],
+  [13,"ש\"כ קציני צפ\"ה","instr_officers","2027-02-11","2027-02-11","shk"],
+  [14,"פורום מ\"פ קמ\"ד","instructors","2027-02-14","2027-02-14","forum"],
+  [15,"פורום מפקדי בה\"דים","commanders","2027-02-18","2027-02-18","forum"],
+  [16,"ש\"כ קה\"דיות יחידות מבצעיות","rmd","2027-02-18","2027-02-18","shk"],
+  [17,"קורס קה\"דים יח' הכשרה","instr_officers","2027-02-21","2027-02-25","course"],
+  [18,"השתלמות מפקדי בה\"דים","commanders","2027-02-23","2027-02-25","course"],
+  [19,"הכשרת קצינים עוזרים","instr_officers","2027-02-28","2027-02-28","course"],
+  [20,"קורס משה\"דים בא\"חי חי\"ר + סיירת + מיוחדות","instructors","2027-02-28","2027-03-01","course"],
+  [21,"קורס משה\"דים הכשרת פיקוד","instructors","2027-03-07","2027-03-09","course"],
+  [22,"קורס משה\"דים בא\"חים בה\"די ז\"י","instructors","2027-03-14","2027-03-16","course"],
+  [23,"קורס קציני צפ\"ה","instr_officers","2027-03-14","2027-03-25","course"],
+  [24,"קורס מד\"ביות","instructors","2027-03-28","2027-04-01","course"],
+  [25,"ש\"כ מפקדות נפ\"ה","rmd","2027-03-28","2027-03-28","shk"],
+  [26,"פורום מפקדי בה\"דים","commanders","2027-04-04","2027-04-04","forum"],
+  [27,"קורס קצינות מגמה יח\"ש","instr_officers","2027-04-04","2027-04-06","course"],
+  [28,"פורום מ\"מ קמ\"ד","instructors","2027-04-08","2027-04-08","forum"],
+  [29,"קורס קציני מגמה לוחמים בה\"די ז\"י","instr_officers","2027-04-11","2027-04-13","course"],
+  [30,"יום מכין תל\"ם","commanders","2027-04-12","2027-04-12","course"],
+  [31,"קורס קציני מגמה לוחמים בא\"חים חי\"ר + סיירת + יחידות מיוחדות","instr_officers","2027-04-18","2027-04-20","course"],
+  [32,"ש\"כ מש\"קי צפ\"ה","instructors","2027-04-18","2027-04-18","shk"],
+  [33,"קורס קציני מגמה חטיבת המחם","instr_officers","2027-05-04","2027-05-06","course"],
+  [34,"פורום מפקדי בה\"דים","commanders","2027-05-06","2027-05-06","forum"],
+  [35,"קורס מדריכים מקצועיים","instructors","2027-05-16","2027-05-18","course"],
+  [36,"ש\"כ קציני צפ\"ה","instr_officers","2027-05-16","2027-05-16","shk"],
+  [37,"פורום מג\"די פיקוד","commanders","2027-05-17","2027-05-17","forum"],
+  [38,"תל\"ם יח\"ש","commanders","2027-05-18","2027-05-20","course"],
+  [39,"השתלמות ממ\"חים / ממ\"גים","commanders","2027-05-23","2027-05-27","course"],
+  [40,"קורס מש\"קי צפ\"ה","instructors","2027-05-23","2027-06-03","course"],
+  [41,"קורס קציני מגמה ביסל\"ח","instr_officers","2027-05-23","2027-05-25","course"],
+  [42,"קורס קה\"דים יחידות מבצעיות","rmd","2027-05-30","2027-06-03","course"],
+  [43,"השתלמות מג\"די בא\"ח","commanders","2027-06-01","2027-06-03","course"],
+  [44,"ש\"כ קה\"דים","instr_officers","2027-06-06","2027-06-06","shk"],
+  [45,"ש\"כ רמ\"דים מקצועיים","rmd","2027-06-06","2027-06-06","shk"],
+  [46,"קורס קציני צפ\"ה","instr_officers","2027-06-13","2027-06-24","course"],
+  [47,"פורום מפקדי בה\"דים","commanders","2027-06-17","2027-06-17","forum"],
+  [48,"ש\"כ מד\"רי בא\"ח","rmd","2027-06-24","2027-06-24","shk"],
+  [49,"פורום מ\"פ קמ\"ד","instructors","2027-06-27","2027-06-27","forum"],
+  [50,"פורום מג\"די בא\"ח","commanders","2027-07-01","2027-07-01","forum"],
+  [51,"ש\"כ מד\"ביות","instructors","2027-07-01","2027-07-01","shk"],
+  [52,"ש\"כ מפקדות נפ\"ה","rmd","2027-07-01","2027-07-01","shk"],
+  [53,"קורס משה\"דים בא\"חי חי\"ר + סיירת + מיוחדות","instructors","2027-07-04","2027-07-06","course"],
+  [54,"השתלמות מג\"די פיקוד","commanders","2027-07-06","2027-07-08","course"],
+  [55,"קורס משה\"דים הכשרת פיקוד","instructors","2027-07-11","2027-07-13","course"],
+  [56,"פורום מפקדי בה\"דים","commanders","2027-07-15","2027-07-15","forum"],
+  [57,"קורס משה\"דים בא\"חים בה\"די ז\"י","instructors","2027-07-18","2027-07-20","course"],
+  [58,"ש\"כ קציני מגמה יח\"ש","instr_officers","2027-07-18","2027-07-18","shk"],
+  [59,"ש\"כ מדריכים מקצועיים","instructors","2027-07-25","2027-07-25","shk"],
+  [60,"קורס מד\"ביות","instructors","2027-08-01","2027-08-05","course"],
+  [61,"פורום רע\"ני מקצועות","commanders","2027-08-05","2027-08-05","forum"],
+  [62,"קורס קציני מגמה לוחמים בא\"חי חי\"ר + סיירת + יח' מיוחדות","instr_officers","2027-08-08","2027-08-10","course"],
+  [63,"ש\"כ קה\"דיות יחידות מבצעיות","rmd","2027-08-08","2027-08-08","shk"],
+  [64,"הכשרת קצינים עוזרים","instr_officers","2027-08-15","2027-08-15","course"],
+  [65,"ש\"כ מש\"קי צפ\"ה","instructors","2027-08-15","2027-08-15","shk"],
+  [66,"פורום מפקדי בה\"דים","commanders","2027-08-19","2027-08-19","forum"],
+  [67,"פורום מ\"מ קמ\"ד","instructors","2027-08-22","2027-08-22","forum"],
+  [68,"ש\"כ קציני צפ\"ה","instr_officers","2027-08-22","2027-08-22","shk"],
+  [69,"קורס קה\"דים יח' הכשרה","instr_officers","2027-08-29","2027-09-02","course"],
+  [70,"קורס רמ\"דים/ממ\"גים מקצועיים","rmd","2027-09-05","2027-09-07","course"],
+  [71,"פורום מפקדי בה\"דים","commanders","2027-09-09","2027-09-09","forum"],
+  [72,"קורס מפקדות נפ\"ה","rmd","2027-09-12","2027-09-16","course"],
+  [73,"קורס קציני צפ\"ה","instr_officers","2027-09-19","2027-09-30","course"],
+  [74,"יום מכין מחם","commanders","2027-09-20","2027-09-20","course"],
+  [75,"קורס מדריכים מקצועיים","instructors","2027-09-26","2027-09-28","course"],
+  [76,"ש\"כ מד\"רי בא\"ח","rmd","2027-09-26","2027-09-26","shk"],
+  [77,"פורום מג\"די פיקוד","commanders","2027-10-14","2027-10-14","forum"],
+  [78,"השתלמות מפקדי ביה\"ס וסיירות","commanders","2027-10-24","2027-10-28","course"],
+  [79,"פורום מ\"פ קמ\"ד","instructors","2027-10-24","2027-10-24","forum"],
+  [80,"קורס מש\"קי צפ\"ה","instructors","2027-10-24","2027-11-04","course"],
+  [81,"מחם יח\"ש","commanders","2027-10-27","2027-11-02","course"],
+  [82,"פורום מפקדי בה\"דים","commanders","2027-10-27","2027-10-27","forum"],
+  [83,"ש\"כ קה\"דים","instr_officers","2027-10-28","2027-10-28","shk"],
+  [84,"קורס קציני אג\"ם/מד\"רים","rmd","2027-10-31","2027-11-02","course"],
+  [85,"קורס קציני מגמה לוחמים - אימונים","instr_officers","2027-10-31","2027-11-02","course"],
+  [86,"קורס משה\"דים בא\"חי חי\"ר + סיירת + מיוחדות","instructors","2027-11-07","2027-11-09","course"],
+  [87,"קורס קציני מגמה יח\"ש","instr_officers","2027-11-07","2027-11-09","course"],
+  [88,"ש\"כ מד\"ביות","instructors","2027-11-07","2027-11-07","shk"],
+  [89,"פורום מג\"די בא\"ח","commanders","2027-11-11","2027-11-11","forum"],
+  [90,"קורס משה\"דים הכשרת פיקוד","instructors","2027-11-14","2027-11-16","course"],
+  [91,"קורס קה\"דים סיירת ויח' מיוחדות","instr_officers","2027-11-14","2027-11-16","course"],
+  [92,"קורס משה\"דים בא\"חים בה\"די ז\"י","instructors","2027-11-21","2027-11-23","course"],
+  [93,"קורס קציני מגמה לוחמים מחם","instr_officers","2027-11-21","2027-11-23","course"],
+  [94,"פורום מפקדי בה\"דים","commanders","2027-11-25","2027-11-25","forum"],
+  [95,"פורום מ\"מ קמ\"ד","instructors","2027-11-28","2027-11-28","forum"],
+  [96,"קורס קה\"דים יחידות מבצעיות","rmd","2027-11-28","2027-12-02","course"],
+  [97,"ש\"כ מדריכים מקצועיים","instructors","2027-12-02","2027-12-02","shk"],
+  [98,"ש\"כ קציני צפ\"ה","instr_officers","2027-12-02","2027-12-02","shk"],
+  [99,"קורס מד\"ביות","instructors","2027-12-05","2027-12-09","course"],
+  [100,"קורס קציני מגמה לוחמים בה\"די ז\"י","instr_officers","2027-12-05","2027-12-07","course"],
+  [101,"פורום רע\"ני מקצועות","commanders","2027-12-09","2027-12-09","forum"],
+  [102,"ש\"כ מפקדות נפ\"ה","rmd","2027-12-09","2027-12-09","shk"],
+  [103,"קורס קציני מגמה לוחמים ביסל\"ח","instr_officers","2027-12-12","2027-12-14","course"],
+  [104,"ש\"כ רמ\"דים מקצועיים","rmd","2027-12-12","2027-12-12","shk"],
+  [105,"קורס מד\"רים בא\"ח","rmd","2027-12-14","2027-12-16","course"],
+  [106,"פורום מפקדי בה\"דים","commanders","2027-12-23","2027-12-23","forum"],
+  [107,"ש\"כ מש\"קי צפ\"ה","instructors","2027-12-23","2027-12-23","shk"],
+  [108,"ש\"כ קה\"דיות יחידות מבצעיות","rmd","2027-12-23","2027-12-23","shk"],
+  [109,"ש\"כ קציני מגמה יח\"ש","instr_officers","2027-12-23","2027-12-23","shk"]
+];
+/* ימים לא עובדים. שישי ושבת מחושבים לבד. להוספת יום: שורה עם תאריך */
+const HOLIDAYS=new Set(["2027-04-21","2027-04-22","2027-04-23","2027-04-24","2027-04-25","2027-04-26","2027-04-27","2027-04-28","2027-06-10","2027-06-11","2027-10-01","2027-10-02","2027-10-03","2027-10-10","2027-10-11","2027-10-15","2027-10-16","2027-10-17","2027-10-18","2027-10-19","2027-10-20","2027-10-21","2027-10-22","2027-10-23"]);
+const workday=iso=>{while(parse(iso).getDay()>=5||HOLIDAYS.has(iso))iso=addDays(iso,-1);return iso};
+const CTYPES={course:"קורס / הכשרה",shk:"ש״כ",forum:"פורום"};
+const cType=c=>c.type||(/^פורום/.test(c.name)?"forum":/^ש["״]כ/.test(c.name)?"shk":"course");
+const fixedFor=c=>FIXED.filter(f=>f.kind!=="summary"||cType(c)==="course"); // סיכום – רק לקורסים
+
 /* ===================== FIXED COURSE TASKS ===================== */
 const FIXED_FROM="2026-10-11";
 const FIXED=[
   {kind:"alert",  name:"הפצת פקודת התראה", desc:"6 שבועות לפני תחילת הקורס / הש״כ", base:"start",off:-42},
   {kind:"summon", name:"הפצת הוראת זימון", desc:"4 שבועות לפני תחילת הקורס / הש״כ", base:"start",off:-28},
   {kind:"approve",name:"אישור תוכניות",    desc:"שבועיים לפני תחילת הקורס / הש״כ",  base:"start",off:-14},
-  {kind:"summary",name:"סיכום",            desc:"שבוע אחרי סיום הקורס / הש״כ",      base:"end",  off:7},
+  {kind:"summary",name:"סיכום",            desc:"שבוע אחרי סיום הקורס",      base:"end",  off:7},
 ];
 const OLD_DEFAULTS=["לשלוח זימונים","לעדכן מערכת","להזמין כיתה","להכין ציוד","לתאם מרצים","להכין מצגות","לשלוח משוב","לסגור קורס"];
-const fixedDue=(c,f)=>addDays(f.base==="start"?c.start:c.end,f.off);
+const fixedDue=(c,f)=>workday(addDays(f.base==="start"?c.start:c.end,f.off));
 function makeFixedTasks(c){
-  return FIXED.map(f=>({id:uid(),kind:f.kind,name:f.name,desc:f.desc,due:fixedDue(c,f),assignee:c.owner||null,done:false,doneDate:null,notes:""}));
+  return fixedFor(c).map(f=>({id:c.id+"_"+f.kind,kind:f.kind,name:f.name,desc:f.desc,due:fixedDue(c,f),assignee:c.owner||null,done:false,doneDate:null,notes:""}));
 }
 /* מוודא שלכל קורס יש את ארבע המשימות הקבועות, ומעדכן תאריכים של משימות שעוד לא בוצעו */
 function syncFixed(c){
   c.tasks=c.tasks||[];
   let changed=false;
-  FIXED.forEach(f=>{
+  if(cType(c)!=="course"){const n=c.tasks.length;c.tasks=c.tasks.filter(t=>t.kind!=="summary"||t.done);if(c.tasks.length!==n)changed=true;}
+  fixedFor(c).forEach(f=>{
     let t=c.tasks.find(x=>x.kind===f.kind)||c.tasks.find(x=>!x.kind&&x.name===f.name);
     const due=fixedDue(c,f);
     if(!t){c.tasks.push({id:uid(),kind:f.kind,name:f.name,desc:f.desc,due,assignee:c.owner||null,done:false,doneDate:null,notes:""});changed=true;}
@@ -832,6 +979,12 @@ function defaultFolders(){
   return [...Object.entries(CATS).map(([k,v],i)=>({id:"f_"+k,name:v.name,parent:null,cat:k,courseId:null,createdBy:"uri",createdAt:ts+i})),
     {id:"f_general",name:"כללי",parent:null,cat:null,courseId:null,createdBy:"uri",createdAt:ts+9}];
 }
+const nq=x=>String(x).replace(/[״"'׳\s]/g,"");
+function course27([n,name,cat,start,end,type],D){
+  const owner=cat==="school"?"sara":((D.officers.find(o=>o.cat===cat&&o.lead)||SEED_OFFICERS.find(o=>o.cat===cat&&o.lead)||{}).id||null);
+  const c={id:"y27_"+n,name,cat,start,end,type,status:"auto",owner,tasks:[],notes:[],files:[]};
+  c.tasks=makeFixedTasks(c);return c;
+}
 function newCourse(name,cat,start,end,withFixed){
   const owner=leadOf(cat)?.id||null;
   const c={id:uid(),name,cat,start,end,status:"auto",owner,tasks:[],notes:[],files:[]};
@@ -840,7 +993,7 @@ function newCourse(name,cat,start,end,withFixed){
 }
 function seed(){
   return {v:DATA_VERSION,officers:deep(SEED_OFFICERS),
-    courses:CATALOG.map(([n,c,s,e])=>newCourse(n,c,s,e,s>=FIXED_FROM)),
+    courses:[...CATALOG.map(([n,c,s,e])=>newCourse(n,c,s,e,s>=FIXED_FROM)),...CAT27.map(x=>course27(x,{officers:SEED_OFFICERS}))],
     tasks:[],folders:defaultFolders(),files:[],notifRead:{}};
 }
 
@@ -892,6 +1045,17 @@ function migrateData(D,from=1){
   }
   // v3: שרי ברוט עוברת להכשרות מפקדים
   if(from<3){ const s=D.officers.find(o=>o.id==="sari"); if(s&&s.cat!=="commanders"){s.cat="commanders";s.lead=false;ch.officers.add("sari");} }
+  // v4: לוח 2027, יערה גוס רואה את כל המדורים, וסיכום רק לקורסים
+  if(from<4){
+    const y=D.officers.find(o=>o.id==="sara"); if(y&&!y.overseer){y.overseer=true;ch.officers.add("sara");}
+    D.courses.forEach(c=>{ if(c.start>=FIXED_FROM&&cType(c)!=="course"&&(c.tasks||[]).some(t=>t.kind==="summary"&&!t.done)){c.tasks=c.tasks.filter(t=>t.kind!=="summary"||t.done);ch.courses.add(c.id);} });
+    CAT27.forEach(x=>{
+      if(D.courses.some(c=>c.id==="y27_"+x[0]))return;
+      const same=D.courses.find(c=>c.cat===x[2]&&c.start===x[3]&&nq(c.name)===nq(x[1])); // כבר הוזן ידנית
+      if(same){same.type=x[5];same.end=x[4];same.tasks=same.tasks||[];syncFixed(same);ch.courses.add(same.id);return;}
+      const c=course27(x,D);D.courses.push(c);ch.courses.add(c.id);
+    });
+  }
   D.v=DATA_VERSION;
   return ch;
 }
@@ -1025,8 +1189,13 @@ function coursesForMe(incCancelled){
   if(seesAll())return list;
   return list.filter(c=>c.cat===ME.cat||c.owner===ME.id);
 }
-const canEditCourse=c=>!!ME&&(ME.admin||c.cat===ME.cat);
-const canToggleCT=(c,t)=>canEditCourse(c)||t.assignee===ME.id;
+const canEditCourse=c=>!!ME&&(ME.admin||c.cat===ME.cat||(ME.overseer&&c.cat==="school"));
+const canToggleCT=(c,t)=>canEditCourse(c)||t.assignee===ME.id||!!ME.overseer;
+/* שנת התצוגה (נהר השנה, לוח שנתי ונתונים) */
+let YEAR=new Date().getFullYear();
+const inYear=c=>c.start.slice(0,4)==YEAR||c.end.slice(0,4)==YEAR;
+const allYears=()=>[...new Set([new Date().getFullYear(),...DB.courses.map(c=>+c.start.slice(0,4))])].sort();
+const yearSeg=()=>`<div class="seg" style="width:auto" aria-label="שנה">${allYears().map(y=>`<button class="${y===YEAR?"on":""}" onclick="YEAR=${y};render()">${y}</button>`).join("")}</div>`;
 function statusOf(c){
   if(c.status==="cancelled")return"cancelled";
   const t=today(),s=parse(c.start),e=parse(c.end);
@@ -1043,7 +1212,7 @@ const isLate=(due,done)=>!done&&due&&daysFrom(due)<0;
 /* משימות קורס שמשויכות אליי */
 function myCourseTasks(){
   const out=[];
-  activeCourses().forEach(c=>c.tasks.forEach(t=>{ if(t.assignee===ME.id) out.push({...t,course:c,isCourse:true}); }));
+  activeCourses().forEach(c=>c.tasks.forEach(t=>{ if(t.assignee===ME.id&&(!t.kind||t.done||daysFrom(t.due)<=45)) out.push({...t,course:c,isCourse:true}); }));
   return out;
 }
 
@@ -1133,7 +1302,7 @@ function renderLogin(){
   ].filter(g=>g.l.length);
   $("#login").innerHTML=`<div class="login-in">
     <img data-mu-emblem style="--mu-emblem-size:112px" alt="סמל בית הספר להדרכה">
-    <h1>מרכז ההכשרות</h1><div class="sub">בית הספר להדרכה · זרוע היבשה</div><span class="yr">מערכת ניהול שנתית · 2026</span>
+    <h1>מרכז ההכשרות</h1><div class="sub">בית הספר להדרכה · זרוע היבשה</div><span class="yr">מערכת ניהול שנתית · ${new Date().getFullYear()}</span>
     <div class="pick">בחירת שם לכניסה לאזור האישי</div>
     ${groups.map(g=>`<div class="lg-group"><h4><i style="background:${g.c}"></i>${esc(g.t)}</h4><div class="lg-grid">${g.l.map(o=>`
       <button class="tile" data-id="${o.id}" style="--c:${offColor(o)}">${av(o.id)}<span><b>${esc(o.name)}</b><small>${esc([o.rank,o.role].filter(Boolean).join(" · "))}</small></span></button>`).join("")}</div></div>`).join("")}
@@ -1156,7 +1325,7 @@ function switchUser(){
 
 /* ===================== SHELL ===================== */
 const NAV=[
-  {id:"home",n:"בית",i:"home"},{id:"courses",n:"הכשרות",i:"book"},{id:"tasks",n:"משימות",i:"check"},
+  {id:"home",n:"בית",i:"home"},{id:"courses",n:"הכשרות",i:"book"},{id:"tasks",n:"משימות",i:"check"},{id:"track",n:"מעקב מועדים",i:"flag"},
   {id:"cal",n:"לוח זמנים",i:"cal"},{id:"docs",n:"מסמכים",i:"folder"},{id:"stats",n:"נתונים",i:"chart"},
   {id:"admin",n:"ניהול ביה״ס",i:"shield",admin:true},
 ];
@@ -1169,19 +1338,19 @@ function buildShell(){
     nav.map(x=>`<button class="rail-btn ${VIEW===x.id?"on":""}" data-go="${x.id}" aria-label="${x.n}">${ic(x.i)}<span class="tip">${x.n}</span></button>`).join("")+
     `<div class="sp"></div><button class="rail-btn" id="themeBtn" aria-label="מצב תצוגה">${ic(dark?"sun":"moon")}<span class="tip">${dark?"מצב בהיר":"מצב כהה"}</span></button>
     <button class="rail-btn" id="meBtn" aria-label="${esc(ME.name)}">${av(ME.id,"av me")}<span class="tip">${esc(ME.name)} · החלפת משתמש</span></button>`;
-  const dockNav=["home","courses","tasks","docs"];
+  const dockNav=["home","track","tasks","docs"];
   $("#dock").innerHTML=dockNav.map(id=>{const x=NAV.find(n=>n.id===id);return `<button class="${VIEW===id?"on":""}" data-go="${id}" aria-label="${x.n}">${ic(x.i)}</button>`}).join("")+
-    `<button id="dockMore" class="${["cal","stats","admin"].includes(VIEW)?"on":""}" aria-label="עוד">${ic("menu")}</button>`;
+    `<button id="dockMore" class="${["courses","cal","stats","admin"].includes(VIEW)?"on":""}" aria-label="עוד">${ic("menu")}</button>`;
   $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   $("#themeBtn").onclick=toggleTheme; $("#meBtn").onclick=e=>userMenu(e.currentTarget);
   $("#dockMore").onclick=e=>openMenu(e.currentTarget,[
-    {label:"לוח זמנים",icon:"cal",fn:()=>go("cal")},{label:"נתונים",icon:"chart",fn:()=>go("stats")},
+    {label:"הכשרות",icon:"book",fn:()=>go("courses")},{label:"לוח זמנים",icon:"cal",fn:()=>go("cal")},{label:"נתונים",icon:"chart",fn:()=>go("stats")},
     ...(ME.admin?[{label:"ניהול ביה״ס",icon:"shield",fn:()=>go("admin")}]:[]),"-",
-    {label:dark?"מצב בהיר":"מצב כהה",icon:dark?"sun":"moon",fn:toggleTheme},
+    {label:dark?"מצב בהיר":"מצב כהה",icon:dark?"sun":"moon",fn:toggleTheme},{label:"התראות לטלפון",icon:"bell",fn:()=>pushSheet()},
     {label:"החלפת משתמש",icon:"user",fn:switchUser},{label:"יציאה",icon:"logout",fn:logout}]);
   MU.emblem&&MU.emblem();
 }
-function userMenu(el){ openMenu(el,[{label:"החלפת משתמש",icon:"user",fn:switchUser},{label:"יציאה",icon:"logout",fn:logout}]); }
+function userMenu(el){ openMenu(el,[{label:"התראות לטלפון",icon:"bell",fn:()=>pushSheet()},{label:"החלפת משתמש",icon:"user",fn:switchUser},{label:"יציאה",icon:"logout",fn:logout}]); }
 function topBar(title,crumb,extra=""){
   const unread=buildNotifs().filter(n=>!readMap()[n.id]).length;
   return `<div class="top"><img class="top-emblem" data-mu-emblem style="--mu-emblem-size:38px" alt="סמל בית הספר להדרכה">
@@ -1194,13 +1363,13 @@ function topBar(title,crumb,extra=""){
 function render(){
   if(!ME)return;
   buildShell();
-  const views={home:viewHome,courses:viewCourses,tasks:viewTasks,cal:viewCal,docs:viewDocs,stats:viewStats,admin:viewAdmin};
+  const views={home:viewHome,courses:viewCourses,tasks:viewTasks,track:viewTrack,cal:viewCal,docs:viewDocs,stats:viewStats,admin:viewAdmin};
   if(VIEW==="admin"&&!ME.admin)VIEW="home";
   const st=$("#main .detail .db")?.scrollTop||0;
   $("#main").innerHTML=(views[VIEW]||viewHome)();
   const b=$("#bellBtn");if(b)b.onclick=e=>{e.stopPropagation();$("#notif").classList.toggle("on");renderNotif();};
   MU.emblem&&MU.emblem();
-  ({home:wireHome,courses:wireCourses,tasks:wireTasks,cal:wireCal,docs:wireDocs,stats:wireStats,admin:wireAdmin}[VIEW]||(()=>{}))();
+  ({home:wireHome,courses:wireCourses,tasks:wireTasks,track:wireTrack,cal:wireCal,docs:wireDocs,stats:wireStats,admin:wireAdmin}[VIEW]||(()=>{}))();
   const d=$("#main .detail .db");if(d)d.scrollTop=st;
 }
 
@@ -1292,17 +1461,17 @@ function viewHome(){
   const head=late.length+week.length>4?"יש לך שבוע עמוס לפנייך":late.length?"כמה דברים מחכים לך":open.length?"הכול תחת שליטה":"אין משימות פתוחות";
   const line=[next?`${next.name} נפתח ${relDay(next.start)}.`:"",late.length?`${late.length} משימות באיחור`:"",week.length?`${week.length} השבוע`:""].filter(Boolean).join(" ").replace(/(באיחור) (\d)/,"$1 ו-$2");
   // river
-  const R0=parse("2026-03-01"),R1=parse("2027-01-01"),span=(R1-R0)/864e5;
+  const R0=parse(YEAR+"-01-01"),R1=parse((YEAR+1)+"-01-01"),span=(R1-R0)/864e5;
   const pct=d=>Math.max(0,Math.min(100,((parse(d)-R0)/864e5)/span*100));
   const lanes=Object.entries(CATS).map(([k,v])=>{
-    const ev=activeCourses().filter(c=>c.cat===k).sort((a,b)=>a.start>b.start?1:-1);
+    const ev=activeCourses().filter(c=>c.cat===k&&inYear(c)).sort((a,b)=>a.start>b.start?1:-1);
     const rows=[],pos={};ev.forEach(c=>{let r=rows.findIndex(end=>parse(c.start)>end);if(r<0){r=rows.length;rows.push(0);}rows[r]=parse(c.end).getTime()+3*864e5;pos[c.id]=r;});
     const h=Math.max(rows.length,1)*16+18;
     return `<div class="lane"><div class="lane-name"><i style="background:var(${v.v})"></i>${v.short}</div>
       <div class="lane-track" style="height:${h}px">${ev.map(c=>{const st=statusOf(c),w=Math.max(pct(c.end)+100/span-pct(c.start),.6);
         return `<button class="ev ${st==="done"?"past":st==="active"?"act":""} ${pct(c.start)>70?"end":""}" data-course="${c.id}" aria-label="${esc(c.name)} ${fmtRange(c.start,c.end)}" style="--c:var(${v.v});inset-inline-start:${pct(c.start)}%;width:${w}%;top:${9+pos[c.id]*16}px"><span class="lbl">${esc(c.name)} · ${fmtRange(c.start,c.end)}</span></button>`}).join("")}</div></div>`;
   }).join("");
-  const myAll=coursesForMe(), myDone=myAll.filter(c=>statusOf(c)==="done").length;
+  const myAll=coursesForMe().filter(inYear), myDone=myAll.filter(c=>statusOf(c)==="done").length;
   const ct=myAll.flatMap(c=>c.tasks), ctDue=ct.filter(t=>t.due&&daysFrom(t.due)<=0), ctPct=ctDue.length?Math.round(ctDue.filter(t=>t.done).length/ctDue.length*100):100;
   const given=DB.tasks.filter(t=>t.createdBy===ME.id&&t.assignee!==ME.id), givenDone=given.filter(t=>t.done).length;
   const rowsHtml=open.slice(0,5).map(t=>{
@@ -1314,6 +1483,7 @@ function viewHome(){
       ${t.isCourse?`<span class="av" style="background:${catVar(t.course.cat)}" title="${esc(CATS[t.course.cat]?.short||"")}">${ic("book")}</span>`:av(t.createdBy)}</div>`;}).join("");
   return topBar(`שלום ${esc(ME.name.split(" ")[0])}`,`${greet} · מרכז ההכשרות`)+`
   <div class="bento">
+    ${pushCard()}
     <section class="card hero">
       <div class="date"><b class="num">${now.getDate()}</b><span>${MONTHS[now.getMonth()]} · יום ${DOW[now.getDay()]}</span></div>
       <div class="txt"><h2>${head}</h2><p>${esc(line)||"תהנו מהשקט."}</p>
@@ -1325,15 +1495,15 @@ function viewHome(){
       <button class="btn sm" style="align-self:flex-start;margin-top:auto" onclick="newTask({})">${ic("plus")}משימה חדשה</button>
     </section>
     <section class="card river">
-      <div class="river-head"><div><h3>נהר השנה · 2026</h3><p>כל ${activeCourses().length} ההכשרות של בית הספר על ציר אחד · מעבר או לחיצה מציגים את הקורס</p></div>
+      <div class="river-head"><div><h3>נהר השנה · ${YEAR}</h3><p>כל ${activeCourses().filter(inYear).length} ההכשרות של בית הספר על ציר אחד · מעבר או לחיצה מציגים את הקורס</p></div>${yearSeg()}
         <div class="legend">${Object.values(CATS).map(v=>`<span><i style="background:var(${v.v})"></i>${v.short}</span>`).join("")}</div></div>
       <div class="rv-scroll" id="rvs"><div class="rv">
-        <div class="rv-months"><div></div><div class="mm">${MONTHS.slice(2).map((m,i)=>`<div class="${i+2===now.getMonth()?"now":""}">${m}</div>`).join("")}</div></div>
+        <div class="rv-months"><div></div><div class="mm">${MONTHS.map((m,i)=>`<div class="${YEAR===now.getFullYear()&&i===now.getMonth()?"now":""}">${m}</div>`).join("")}</div></div>
         ${lanes}
         ${now>=R0&&now<R1?`<div class="now-wrap"><div class="now-line" style="inset-inline-start:${pct(todayISO())}%"></div></div>`:""}
       </div></div>
     </section>
-    <button class="card kpi" onclick="go('courses')"><span>ההכשרות שלי השנה</span><b class="num" data-count="${myAll.length}">0</b><div class="bar"><i style="width:${myAll.length?myDone/myAll.length*100:0}%;--k:var(--hc-cat2)"></i></div><span>${myDone} הסתיימו · ${myAll.length-myDone} לפנינו</span></button>
+    <button class="card kpi" onclick="go('courses')"><span>ההכשרות שלי ב-${YEAR}</span><b class="num" data-count="${myAll.length}">0</b><div class="bar"><i style="width:${myAll.length?myDone/myAll.length*100:0}%;--k:var(--hc-cat2)"></i></div><span>${myDone} הסתיימו · ${myAll.length-myDone} לפנינו</span></button>
     <button class="card kpi" onclick="go('courses')"><span>משימות קורס בזמן</span><b class="num" dir="ltr" style="text-align:end"><span data-count="${ctPct}">0</span>%</b><div class="bar"><i style="width:${ctPct}%;--k:var(--mu-ok)"></i></div><span>מתוך המשימות שהגיע מועדן</span></button>
     <button class="card kpi" onclick="TASK_SEG='given';go('tasks')"><span>נתתי לאחרים</span><b class="num" data-count="${given.length}">0</b><div class="bar"><i style="width:${given.length?givenDone/given.length*100:0}%;--k:var(--mu-ink3)"></i></div><span>${givenDone} בוצעו · ${given.length-givenDone} בעבודה</span></button>
     <button class="card kpi" onclick="go('docs')"><span>מסמכים בתיקיות</span><b class="num" data-count="${DB.files.length}">0</b><div class="bar"><i style="width:${Math.min(100,Math.max(DB.files.length?3:0,DB.files.reduce((n,f)=>n+(f.size||0),0)/(1024*1024*1024)*100))}%;--k:var(--hc-cat4)"></i></div><span>ב-${DB.folders.length} תיקיות</span></button>
@@ -1348,7 +1518,7 @@ function wireHome(){
 }
 
 /* ===================== COURSES ===================== */
-let CF={q:"",status:"all",cat:"all",month:"all"};
+let CF={q:"",status:"all",cat:"all",month:"all",year:"all"};
 function nextFixed(c){ return c.tasks.filter(t=>!t.done&&t.due).sort((a,b)=>a.due>b.due?1:-1)[0]; }
 function courseCard(c){
   const st=statusOf(c),cat=CATS[c.cat]||{short:"—"},prog=courseProgress(c),dur=daysBetween(c.start,c.end),o=officerById(c.owner);
@@ -1368,6 +1538,7 @@ function viewCourses(){
   const stChips=[["all","הכל"],["active","מתנהל"],["soon","נפתח בקרוב"],["future","עתידי"],["done","הסתיים"],["cancelled","בוטל"]];
   return topBar("ההכשרות",seesAll()?"כל ההכשרות בבית הספר":esc(CATS[ME.cat]?.name||"ההכשרות שלי"),ME.admin?`<button class="btn primary mob-hide" onclick="courseForm()">${ic("plus")}קורס חדש</button>`:"")+`
     <div class="toolbar"><div class="search">${ic("search")}<input id="cQ" placeholder="חיפוש לפי שם קורס או אחראי…" value="${esc(CF.q)}"></div>
+      <select class="select" id="cYear" aria-label="שנה"><option value="all">כל השנים</option>${allYears().map(y=>`<option ${CF.year==y?"selected":""}>${y}</option>`).join("")}</select>
       <select class="select" id="cMonth" aria-label="חודש"><option value="all">כל החודשים</option>${MONTHS.map((m,i)=>`<option value="${i}" ${String(CF.month)===String(i)?"selected":""}>${m}</option>`).join("")}</select></div>
     <div class="chips">${stChips.map(([k,l])=>`<button class="chip ${CF.status===k?"on":""}" data-st="${k}">${l}</button>`).join("")}${catChips}</div>
     <div id="cList"></div>`;
@@ -1377,6 +1548,7 @@ function filteredCourses(){
   if(f.status==="all")l=l.filter(c=>c.status!=="cancelled");else l=l.filter(c=>statusOf(c)===f.status);
   if(f.q){const q=f.q.trim();l=l.filter(c=>c.name.includes(q)||nameOf(c.owner).includes(q));}
   if(f.cat!=="all")l=l.filter(c=>c.cat===f.cat);
+  if(f.year!=="all")l=l.filter(c=>c.start.slice(0,4)==f.year);
   if(f.month!=="all")l=l.filter(c=>parse(c.start).getMonth()==f.month||parse(c.end).getMonth()==f.month);
   // קרובים קודם, הסתיימו בסוף
   const w=c=>({active:0,soon:1,future:2,done:3,cancelled:4}[statusOf(c)]);
@@ -1390,6 +1562,7 @@ function paintCourses(){
 function wireCourses(){
   paintCourses();
   $("#cQ").oninput=e=>{CF.q=e.target.value;paintCourses();};
+  $("#cYear").onchange=e=>{CF.year=e.target.value;paintCourses();};
   $("#cMonth").onchange=e=>{CF.month=e.target.value;paintCourses();};
   $$("[data-st]").forEach(b=>b.onclick=()=>{CF.status=b.dataset.st;render();});
   $$("[data-cat]").forEach(b=>b.onclick=()=>{CF.cat=CF.cat===b.dataset.cat?"all":b.dataset.cat;render();});
@@ -1472,18 +1645,19 @@ function courseForm(id){
   const ownerSel=c.owner||leadOf(c.cat)?.id;
   openModal(`${mHead(id?"עריכת קורס":"קורס חדש")}<div class="mc-body">
     <div class="field"><label for="cN">שם הקורס / הש״כ</label><input id="cN" value="${esc(c.name||"")}" autofocus></div>
+    <div class="field"><label for="cTy">סוג</label><select id="cTy">${Object.entries(CTYPES).map(([k,l])=>`<option value="${k}" ${(id?cType(c):"course")===k?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label for="cC">תחום</label><select id="cC">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${c.cat===k?"selected":""}>${v.name}</option>`).join("")}</select></div>
     <div class="frow2"><div class="field"><label for="cS">תאריך התחלה</label><input type="date" id="cS" value="${c.start||""}"></div><div class="field"><label for="cE">תאריך סיום</label><input type="date" id="cE" value="${c.end||""}"></div></div>
     <div class="frow2"><div class="field"><label for="cO">אחראי/ת</label><select id="cO">${peopleOptions(ownerSel)}</select></div>
       <div class="field"><label for="cSt">סטטוס</label><select id="cSt"><option value="auto" ${c.status!=="cancelled"?"selected":""}>לפי התאריכים</option><option value="cancelled" ${c.status==="cancelled"?"selected":""}>בוטל</option></select></div></div>
-    <div class="hint">${id?"שינוי תאריכים מעדכן אוטומטית את תאריכי המשימות הקבועות שעוד לא בוצעו.":"ייווצרו אוטומטית ארבע המשימות הקבועות: פקודת התראה, הוראת זימון, אישור תוכניות וסיכום."}</div></div>
+    <div class="hint">${id?"שינוי תאריכים מעדכן אוטומטית את תאריכי המשימות הקבועות שעוד לא בוצעו.":"ייווצרו אוטומטית פקודת התראה, הוראת זימון ואישור תוכניות, ובקורס גם סיכום. מועד שנופל על שישי, שבת או חג מוקדם."}</div></div>
     <div class="mc-foot"><button class="btn primary" id="cSave">${id?"שמירה":"הוספת קורס"}</button><button class="btn" onclick="closeModal()">ביטול</button></div>`);
   $("#cC").onchange=e=>{const l=leadOf(e.target.value);if(l)$("#cO").value=l.id;};
   $("#cSave").onclick=()=>{
     const start=$("#cS").value,end=$("#cE").value||start,name=$("#cN").value.trim();
     if(!name||!start){toast("יש להזין שם ותאריך התחלה","warn");return;}
     if(end<start){toast("תאריך הסיום לפני תאריך ההתחלה","warn");return;}
-    const d={name,cat:$("#cC").value,start,end,owner:$("#cO").value,status:$("#cSt").value};
+    const d={name,type:$("#cTy").value,cat:$("#cC").value,start,end,owner:$("#cO").value,status:$("#cSt").value};
     let cc;
     if(id){cc=courseById(id);const ownerChanged=cc.owner!==d.owner;Object.assign(cc,d);
       if(ownerChanged)cc.tasks.forEach(t=>{if(t.kind&&!t.done)t.assignee=d.owner;});
@@ -1503,7 +1677,7 @@ let CAL_MODE="month", calMonth=null, BF={owner:"all",cat:"all",status:"all",q:""
 function viewCal(){
   if(!calMonth){calMonth=new Date();calMonth.setDate(1);}
   return topBar("לוח זמנים",CAL_MODE==="month"?"תצוגה חודשית":"כל השנה במבט אחד")+`
-  <div class="toolbar"><div class="seg" role="tablist"><button class="${CAL_MODE==="month"?"on":""}" data-cm="month">חודשי</button><button class="${CAL_MODE==="year"?"on":""}" data-cm="year">שנתי</button></div>
+  <div class="toolbar"><div class="seg" role="tablist"><button class="${CAL_MODE==="month"?"on":""}" data-cm="month">חודשי</button><button class="${CAL_MODE==="year"?"on":""}" data-cm="year">שנתי</button></div>${CAL_MODE==="year"?yearSeg():""}
     <div class="legend" style="margin-inline-start:auto">${Object.values(CATS).map(v=>`<span><i style="background:var(${v.v})"></i>${v.short}</span>`).join("")}</div></div>
   ${CAL_MODE==="month"?`<div class="cal-head"><div class="cal-nav"><button class="ibtn" data-shift="-1" aria-label="חודש קודם">${ic("back")}</button><div class="cal-title" id="calT"></div><button class="ibtn" data-shift="1" aria-label="חודש הבא">${ic("fwd")}</button></div><button class="btn sm" id="calToday">${ic("cal")}היום</button></div><div id="calBody"></div>`
   :`<div class="toolbar"><div class="search">${ic("search")}<input id="bQ" placeholder="חיפוש קורס או אחראי…" value="${esc(BF.q)}"></div>
@@ -1527,13 +1701,13 @@ function paintCal(){
 }
 function paintBoard(){
   const el=$("#board");if(!el)return;
-  let l=coursesForMe(true);const f=BF;
+  let l=coursesForMe(true).filter(inYear);const f=BF;
   if(f.cat!=="all")l=l.filter(c=>c.cat===f.cat);
   if(f.status!=="all")l=l.filter(c=>statusOf(c)===f.status);else l=l.filter(c=>c.status!=="cancelled");
   if(f.q){const q=f.q.trim();l=l.filter(c=>c.name.includes(q)||nameOf(c.owner).includes(q));}
-  const cur=new Date().getMonth();let h="";
-  for(let mo=2;mo<=11;mo++){
-    const ev=l.filter(c=>{const s=parse(c.start).getMonth(),e=parse(c.end).getMonth();return s===mo||(s<mo&&e>=mo);}).sort((a,b)=>a.start>b.start?1:-1);
+  const cur=YEAR===new Date().getFullYear()?new Date().getMonth():-1;let h="";
+  for(let mo=0;mo<=11;mo++){
+    const ev=l.filter(c=>{const p=YEAR+"-"+pad2(mo+1);return c.start.slice(0,7)<=p&&c.end.slice(0,7)>=p;}).sort((a,b)=>a.start>b.start?1:-1);
     h+=`<div class="board-col ${mo===cur?"now":""}"><div class="board-col-head">${MONTHS[mo]}<small>${ev.length} הכשרות</small></div>
       ${ev.map(c=>`<button class="board-card ${statusOf(c)==="done"?"past":""}" style="--c:${catVar(c.cat)}" data-course="${c.id}"><b>${esc(c.name)}</b><small>${fmtRange(c.start,c.end)}</small></button>`).join("")||`<div class="hint" style="text-align:center;padding:12px 0">—</div>`}</div>`;
   }
@@ -1575,7 +1749,7 @@ function line(vals,h=200){
   const p=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;min-width:600px" role="img" aria-label="קו זמן"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mu-primary)" stop-opacity=".22"/><stop offset="1" stop-color="var(--mu-primary)" stop-opacity="0"/></linearGradient></defs>
     <path d="${p} L ${pts[n-1][0]} ${h-30} L ${pts[0][0]} ${h-30} Z" fill="url(#lgA)"/><path d="${p}" fill="none" stroke="var(--mu-primary)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--mu-card)" stroke="var(--mu-primary)" stroke-width="2"/><text x="${q[0]}" y="${q[1]-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mu-fg)" font-family="Heebo">${vals[i]}</text><text x="${q[0]}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--mu-muted)" font-family="Heebo">${MONTHS[i+2].slice(0,3)}</text>`).join("")}</svg>`;
+    ${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--mu-card)" stroke="var(--mu-primary)" stroke-width="2"/><text x="${q[0]}" y="${q[1]-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mu-fg)" font-family="Heebo">${vals[i]}</text><text x="${q[0]}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--mu-muted)" font-family="Heebo">${MONTHS[i].slice(0,3)}</text>`).join("")}</svg>`;
 }
 function loadsRows(){
   return DB.officers.filter(o=>!o.admin).map(o=>{
@@ -1586,8 +1760,8 @@ function loadsRows(){
   }).sort((a,b)=>b.load-a.load||b.own-a.own);
 }
 function viewStats(){
-  const my=coursesForMe();
-  const seg=`<div class="seg" style="margin-bottom:18px"><button class="${STAT_MODE==="stats"?"on":""}" data-sm="stats">סטטיסטיקה</button><button class="${STAT_MODE==="loads"?"on":""}" data-sm="loads">עומסים</button></div>`;
+  const my=coursesForMe().filter(inYear);
+  const seg=`<div class="seg" style="margin-bottom:18px"><button class="${STAT_MODE==="stats"?"on":""}" data-sm="stats">סטטיסטיקה</button><button class="${STAT_MODE==="loads"?"on":""}" data-sm="loads">עומסים</button></div> ${STAT_MODE==="stats"?yearSeg():""}`;
   if(STAT_MODE==="loads"){
     const rows=loadsRows(),max=Math.max(...rows.map(r=>r.load),1);
     return topBar("נתונים","חלוקת העבודה בין הסגל")+seg+`
@@ -1597,7 +1771,7 @@ function viewStats(){
   }
   const byCat=Object.entries(CATS).map(([k,v])=>({l:v.short,v:my.filter(c=>c.cat===k).length,c:`var(${v.v})`}));
   const bySt=["done","active","soon","future"].map(k=>({l:ST[k].label,v:my.filter(c=>statusOf(c)===k).length,c:ST[k].c}));
-  const monthly=[];for(let mo=2;mo<=11;mo++)monthly.push(my.filter(c=>parse(c.start).getMonth()===mo).length);
+  const monthly=[];for(let mo=0;mo<=11;mo++)monthly.push(my.filter(c=>c.start.slice(0,7)===YEAR+"-"+pad2(mo+1)).length);
   const tt=my.reduce((n,c)=>n+c.tasks.length,0),dt=my.reduce((n,c)=>n+c.tasks.filter(t=>t.done).length,0);
   return topBar("נתונים","מתעדכן אוטומטית")+seg+`
   <div class="stat-row">
@@ -1648,12 +1822,13 @@ function personForm(id){
     <div class="field"><label for="pRo">תפקיד</label><input id="pRo" value="${esc(o.role||"")}"></div>
     <div class="field"><label for="pC">שיוך</label><select id="pC" ${o.admin?"disabled":""}>${cats.map(([k,l])=>`<option value="${k}" ${(o.cat||"")===k?"selected":""}>${l}</option>`).join("")}</select></div>
     <label style="display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;margin-bottom:6px"><input type="checkbox" id="pL" ${o.lead?"checked":""} ${o.admin?"disabled":""}> ראש/ת תחום (אחראי/ת ברירת מחדל לקורסים חדשים בתחום)</label>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;margin-bottom:6px"><input type="checkbox" id="pOv" ${o.overseer?"checked":""}> מקבלת מעקב והתראות על כל המדורים</label>
     <div class="hint">סגל בית הספר רואה את כל ההכשרות לצפייה, ויכול לתת ולקבל משימות ולהעלות מסמכים.</div></div>
     <div class="mc-foot"><button class="btn primary" id="pSave">${id?"שמירה":"הוספה"}</button>${id&&!o.admin&&id!==ME.id?`<button class="btn danger" id="pDel">${ic("trash")}הסרה</button>`:""}<button class="btn" onclick="closeModal()">ביטול</button></div>`);
   $("#pSave").onclick=()=>{
     const name=$("#pN").value.trim();if(!name){toast("יש להזין שם","warn");return;}
     const n=id?o:{id:"p_"+uid()};
-    Object.assign(n,{name,rank:$("#pR").value.trim(),role:$("#pRo").value.trim()});
+    Object.assign(n,{name,rank:$("#pR").value.trim(),role:$("#pRo").value.trim(),overseer:$("#pOv").checked});
     if(!n.admin){n.cat=$("#pC").value||null;n.lead=$("#pL").checked&&!!CATS[n.cat];}
     if(n.lead)DB.officers.filter(x=>x.id!==n.id&&x.cat===n.cat&&x.lead).forEach(x=>{x.lead=false;put("officers",x);});
     put("officers",n);if(ME&&n.id===ME.id)ME=n;closeModal();afterChange();toast(id?"הפרטים עודכנו":"נוסף/ה בהצלחה");
@@ -2070,12 +2245,122 @@ function previewFile(id){
   })();
 }
 
+/* ===================== TRACK (מעקב מועדים: פקודת התראה, הור״ז, אישור תוכניות, סיכום) ===================== */
+let TR={mode:"week",cat:"all",kind:"all"};
+const KSHORT={alert:"פקודת התראה",summon:"הור״ז",approve:"אישור תוכניות",summary:"סיכום"};
+const trackAll=()=>ME.admin||ME.overseer||isStaff(ME);
+function weekRange(){const t=today();t.setDate(t.getDate()-t.getDay());const a=fmtISO(t);return [a,addDays(a,6)];}
+function trackTasks(){
+  const out=[];
+  activeCourses().filter(c=>trackAll()||c.cat===ME.cat).forEach(c=>c.tasks.forEach(t=>{if(t.kind&&t.due)out.push({...t,course:c});}));
+  return out.sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:0);
+}
+function trackFilter(l,mode){
+  const d=todayISO(),[a,b]=weekRange();
+  return mode==="late"?l.filter(t=>!t.done&&t.due<d):mode==="day"?l.filter(t=>t.due===d):mode==="week"?l.filter(t=>t.due>=a&&t.due<=b):l.filter(t=>t.due.slice(0,4)==YEAR);
+}
+function viewTrack(){
+  const all=trackTasks(),modes=[["late","באיחור"],["day","היום"],["week","השבוע"],["all","כל השנה"]];
+  const base=trackFilter(all,TR.mode);
+  let l=base;if(TR.cat!=="all")l=l.filter(t=>t.course.cat===TR.cat);if(TR.kind!=="all")l=l.filter(t=>t.kind===TR.kind);
+  const [a,b]=weekRange(),cats=Object.keys(CATS).filter(k=>(trackAll()||k===ME.cat)&&(TR.cat==="all"||TR.cat===k));
+  const row=t=>{const can=canToggleCT(t.course,t),late=isLate(t.due,t.done);
+    return `<div class="tr-row ${t.done?"done":""}"><button class="chk ${t.done?"on":""}" ${can?`onclick="toggleCourseTask('${t.course.id}','${t.id}')"`:"disabled"} aria-label="סימון כבוצע">${t.done?ic("tick"):""}</button>
+      <button class="x" onclick="openCourse('${t.course.id}')"><b>${KSHORT[t.kind]}</b><small>${esc(t.course.name)}</small></button>
+      <span class="pill ${late?"late":t.done?"ok":t.due===todayISO()?"urg":""}">${t.due===todayISO()?"היום":DOW[parse(t.due).getDay()]+" "+fmtShort(t.due)}</span></div>`;};
+  const list=x=>{if(TR.mode!=="all")return x.map(row).join("");let m="";return x.map(t=>{const k=+t.due.slice(5,7)-1,h=k!==m?`<div class="tr-mon">${MONTHS[k]}</div>`:"";m=k;return h+row(t);}).join("");};
+  return topBar("מעקב מועדים",trackAll()?"כל המדורים":esc(CATS[ME.cat]?.name||""))+`
+  <div class="toolbar"><div class="seg">${modes.map(([k,n])=>`<button class="${TR.mode===k?"on":""}" data-trm="${k}">${n} ${k==="all"?"":`<span class="c">${trackFilter(all,k).filter(t=>!t.done).length}</span>`}</button>`).join("")}</div>
+    ${TR.mode==="all"?yearSeg():""}
+    ${trackAll()?`<select class="select" id="trCat" aria-label="מדור"><option value="all">כל המדורים</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${TR.cat===k?"selected":""}>${esc(v.short)}</option>`).join("")}</select>`:""}
+    <select class="select" id="trKind" aria-label="משימה"><option value="all">כל המשימות</option>${Object.entries(KSHORT).map(([k,v])=>`<option value="${k}" ${TR.kind===k?"selected":""}>${v}</option>`).join("")}</select></div>
+  ${TR.mode==="week"?`<p class="hint" style="margin:-6px 0 14px">${fmtRange(a,b)} · ${base.filter(t=>t.done).length} מתוך ${base.length} בוצעו</p>`:""}
+  <div class="stat-row">${Object.entries(KSHORT).map(([k,n])=>`<div class="card stat"><b class="num">${base.filter(t=>t.kind===k&&!t.done).length}</b><span>${n} · פתוחות</span></div>`).join("")}</div>
+  ${cats.length?`<div class="${cats.length>1?"tr-grid":""}">${cats.map(k=>{const x=l.filter(t=>t.course.cat===k);return `<section class="card tr-sec" style="--c:${catVar(k)}"><h3><i></i>${esc(CATS[k].short)}<em>${x.filter(t=>t.done).length}/${x.length} בוצעו</em></h3>${list(x)||`<p class="hint" style="margin-top:10px">אין משימות</p>`}</section>`;}).join("")}</div>`:`<div class="card empty">${ic("flag")}<h3>אין לך מדור משויך</h3></div>`}`;
+}
+function wireTrack(){
+  $$("[data-trm]").forEach(b=>b.onclick=()=>{TR.mode=b.dataset.trm;render();});
+  const c=$("#trCat");if(c)c.onchange=e=>{TR.cat=e.target.value;render();};
+  $("#trKind").onchange=e=>{TR.kind=e.target.value;render();};
+}
+/* קישור ישיר מהתראה: #track-day / #track-week / #track-late */
+function openHash(){
+  const m=/^#track-(day|week|late|all)$/.exec(location.hash);if(!m||!ME)return;
+  try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+  closeModal();closeSheet();TR={mode:m[1],cat:"all",kind:"all"};go("track");
+}
+addEventListener("hashchange",openHash);
+
+/* ===================== PUSH (התראות לטלפון) ===================== */
+const VAPID_PUBLIC="BFd86FUWQlctzeqi7-opCztrlb959KLRgeE44JNuGqHv6-Xoi1vYoMw40ieV44OrCJgm3GeCrV3w_RYloPGtrQE";
+const PUSH_UID="hc_push_uid",PUSH_DEV="hc_push_dev",PUSH_HIDE="hc_push_hide";
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
+const isStandalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&isSecureContext;
+const pushOwner=()=>pushOK()&&Notification.permission==="granted"?LS.get(PUSH_UID,null):null;
+const getsPush=()=>ME&&(ME.overseer||!!CATS[ME.cat]);
+const pushDev=()=>{let d=LS.get(PUSH_DEV,null);if(!d){d="dev_"+uid();LS.set(PUSH_DEV,d);}return d;};
+const vapidKey=()=>{const b=atob(VAPID_PUBLIC.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+if("serviceWorker" in navigator&&isSecureContext){
+  navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e));
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.hash){location.hash=e.data.hash;}});
+}
+async function pushSubscribe(who){
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey){
+    const k=new Uint8Array(sub.options.applicationServerKey),v=vapidKey();
+    if(k.length!==v.length||k.some((x,i)=>x!==v[i])){await sub.unsubscribe();sub=null;}
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+  await fdb.collection("hc_push").doc(pushDev()).set({id:pushDev(),uid:who,sub:JSON.stringify(sub),device:isIOS?"iPhone":/android/i.test(navigator.userAgent)?"Android":"מחשב",ts:Date.now()});
+  LS.set(PUSH_UID,who);
+}
+async function pushEnable(){
+  if(!USE_CLOUD){toast("אין חיבור לענן, נסי שוב כשיש רשת","warn");return;}
+  try{
+    const p=await Notification.requestPermission(); // חייב לקרות מתוך לחיצה (דרישה של אפל)
+    if(p!=="granted"){pushSheet();return;}
+    toast("מפעיל התראות…");await pushSubscribe(ME.id);
+    toast("ההתראות הופעלו");render();pushSheet();
+  }catch(e){console.warn(e);toast(/permission/i.test(e.code||e.message||"")?"אין הרשאת כתיבה ל-hc_push ב-Firebase":"ההפעלה נכשלה, נסי שוב","warn");}
+}
+async function pushDisable(){
+  try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+    if(USE_CLOUD)await fdb.collection("hc_push").doc(pushDev()).delete();
+    if(s)await s.unsubscribe();LS.del(PUSH_UID);toast("ההתראות כובו בטלפון הזה");render();pushSheet();
+  }catch(e){toast("הכיבוי נכשל, נסי שוב","warn");}
+}
+async function pushLocalTest(){
+  try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("כך תיראה התראה",{body:"לחיצה פותחת את המשימות של השבוע",icon:"icon-192.png",tag:"test",data:{hash:"#track-week"}});}
+  catch(e){toast("לא ניתן להציג התראה","warn");}
+}
+/* בכל פתיחה: לוודא שהרישום עדיין תקף */
+async function pushResync(){ const who=pushOwner();if(who&&USE_CLOUD&&officerById(who))try{await pushSubscribe(who);}catch(e){console.warn("push resync",e);} }
+function pushCard(){
+  if(!getsPush()||pushOwner()||LS.get(PUSH_HIDE,null)||!matchMedia("(pointer:coarse)").matches)return"";
+  return `<section class="card push-card"><div><b>לקבל את המשימות ישר לטלפון?</b><span class="hint">תזכורת בתחילת שבוע ובכל יום שיש בו משימה</span></div><button class="btn primary sm" onclick="pushSheet()">${ic("bell")}הפעלת התראות</button><button class="btn sm" onclick="LS.set(PUSH_HIDE,'1');render()">לא עכשיו</button></section>`;
+}
+function pushSheet(){ $("#notif").classList.remove("on");openSheet(pushSheetHtml); }
+function pushSheetHtml(){
+  const owner=pushOwner();let b;
+  if(isIOS&&!isStandalone()) b=`<p>באייפון ההתראות עובדות רק כשהאתר נמצא במסך הבית.</p><ol class="steps"><li>פתחי את האתר בדפדפן Safari.</li><li>לחצי על כפתור השיתוף (ריבוע עם חץ למעלה).</li><li>בחרי "הוספה למסך הבית" ואשרי.</li><li>פתחי את האתר מהאייקון החדש, בחרי את השם שלך וחזרי לכאן.</li></ol><p class="hint">נדרשת גרסת iOS 16.4 ומעלה.</p>`;
+  else if(!pushOK()) b=`<p>הדפדפן הזה לא תומך בהתראות. פתחי את האתר ב-Chrome או ב-Samsung Internet, מהכתובת הרגילה שלו.</p>`;
+  else if(Notification.permission==="denied") b=`<p>ההתראות חסומות בטלפון הזה.</p><ol class="steps"><li>${isIOS?"הגדרות ← עדכונים (Notifications) ← מרכז ההכשרות.":"לחצי על הסמל שליד כתובת האתר ← הרשאות ← התראות."}</li><li>אשרי התראות, וחזרי לכאן.</li></ol>`;
+  else if(owner===ME.id) b=`<span class="pill ok">${ic("tick")}ההתראות מופעלות בטלפון הזה</span><p style="margin:14px 0">ההתראות נשלחות אל ${esc(ME.name)}.</p><div class="share-chips"><button class="btn" onclick="pushLocalTest()">${ic("bell")}התראה לדוגמה</button><button class="btn danger" onclick="pushDisable()">כיבוי התראות</button></div>`;
+  else if(!getsPush()) b=`<p>ההתראות נשלחות לקצינות המדורים ולמי שמוגדרת במעקב על כל המדורים. לשמך אין מדור משויך.</p>`;
+  else b=`${owner?`<p style="margin-bottom:12px">בטלפון הזה מופעלות כרגע התראות של <b>${esc(nameOf(owner))}</b>.</p>`:""}<p style="margin-bottom:14px">ההתראות יישלחו אל <b>${esc(ME.name)}</b>. ודאי שזה השם שלך.</p><button class="btn primary" onclick="pushEnable()">${ic("bell")}${owner?"העברת ההתראות אליי":"הפעלת התראות"}</button>`;
+  return `<div class="sh-head"><button class="ibtn sm close" onclick="closeSheet()" aria-label="סגירה">${ic("x")}</button><h2>התראות לטלפון</h2></div><div class="sh-body">${b}
+    <div class="sec" style="font-size:15.5px">מה נשלח<span class="ln"></span></div><ul style="padding-inline-start:18px;line-height:1.9"><li>יום ראשון בבוקר: משימות השבוע ומה באיחור</li><li>בכל בוקר שיש בו משימה: מה צריך לעשות היום</li>${ME.overseer?"<li>יום חמישי אחר הצהריים: סיכום השבוע לפי מדור</li>":""}</ul></div>`;
+}
+
 /* ===================== BOOT ===================== */
 function boot(){
   applyTheme(LS.get("bhd_theme","light"));
   cloudBoot(()=>{
     const cur=LS.get("bhd_current",null);
-    if(cur&&officerById(cur))login(cur);else renderLogin();
+    if(cur&&officerById(cur)){login(cur);openHash();}else renderLogin();
+    pushResync();
     $("#conn").classList.remove("hide");
   });
 }
